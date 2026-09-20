@@ -18,8 +18,8 @@
   <a href="LICENSE">
     <img src="https://img.shields.io/badge/License-MIT-green?style=for-the-badge" alt="MIT License"/>
   </a>
-  <a href="https://dotnet.microsoft.com/en-us/download/dotnet/8.0">
-    <img src="https://img.shields.io/badge/.NET-8.0-purple?style=for-the-badge" alt=".NET 8.0"/>
+  <a href="https://dotnet.microsoft.com/en-us/download/dotnet/10.0">
+    <img src="https://img.shields.io/badge/.NET-10.0-purple?style=for-the-badge" alt=".NET 10.0"/>
   </a>
 </p>
 
@@ -29,6 +29,7 @@
 
 | Feature | Description |
 |---------|-------------|
+| **Offline Smart Search** | Find English notes by meaning, with original excerpts and keyword fallback. The model is bundled; no account, Python or network connection is needed. |
 | **Edge Dock** | Notes live as a compact stack at the screen edge (left or right). 20px collapsed, expands on hover. |
 | **Hover to Peek** | Hover near the edge → word preview. Hover a specific tab → full note preview. |
 | **Click to Open** | Click any tab → opens as a draggable, resizable floating window. |
@@ -104,8 +105,9 @@ Double-click the tray icon to open All Notes. Settings shares this window; indiv
 ## Building from Source
 
 ### Prerequisites
-- [.NET 8 SDK](https://dotnet.microsoft.com/en-us/download/dotnet/8.0)
+- [.NET 10 SDK](https://dotnet.microsoft.com/en-us/download/dotnet/10.0)
 - Windows 10/11 (for WPF)
+- Release packaging: Python 3.11, Visual Studio C++ build tools (x64 redistributable CRT), and Inno Setup 6.
 
 ### Build
 ```powershell
@@ -115,8 +117,13 @@ dotnet build Ledge.sln --configuration Release
 ```
 
 ### Build the installer
-Install Inno Setup 6, then run:
+Prepare the pinned model once on the build machine, then build the installer. Python is **not** shipped to users.
 ```powershell
+python -m venv artifacts/search-env
+artifacts/search-env/Scripts/python -m pip install torch==2.7.0 --index-url https://download.pytorch.org/whl/cpu
+artifacts/search-env/Scripts/python -m pip install -r evaluation/search/requirements.txt
+.\build\prepare-search.ps1 -Python artifacts/search-env/Scripts/python.exe
+dotnet test Ledge.sln -c Release
 .\build\installer.ps1
 ```
 Output: `artifacts/installer/Ledge-Setup.exe` and its SHA256 checksum. The installer installs to `%LOCALAPPDATA%\Ledge` without administrator rights.
@@ -125,7 +132,15 @@ Output: `artifacts/installer/Ledge-Setup.exe` and its SHA256 checksum. The insta
 ```powershell
 .\build\publish.ps1 -OutputDir artifacts/app
 ```
-Output: `artifacts/app/Ledge.exe` (~72 MB)
+Output: `artifacts/installer/Ledge-Portable-win-x64.zip`. Extract the **whole folder**: `Ledge.exe` alone does not include the search model or app-local C++ DLLs. The install-free ZIP uses the usual AppData note store by default.
+
+### Search in 2.0.0
+
+Open All Notes and describe what you remember. **Smart** combines semantic similarity with keyword ranking; **Keywords** searches without loading the model. Results include archived notes, retain their original text, and open the current note with Enter or a double-click. Exact identifiers are prioritized.
+
+Settings → Search can disable Smart search or rebuild its disposable cache. An unavailable model produces keyword matches with a Retry action. The worker starts only when needed and exits after 60 seconds idle or when All Notes closes. Notes remain in `store.json`; the installed search cache lives under `%LOCALAPPDATA%\Ledge\Search` and can be deleted safely.
+
+English retrieval is evaluated up to 2,000 notes / 10,000 passages. Larger collections keep keyword search. No chatbot, OCR, multilingual quality guarantee or cloud service is included. See [evaluation and measured limitations](evaluation/search/README.md).
 
 ---
 
@@ -136,6 +151,7 @@ Ledge/
 ├── src/
 │   ├── Ledge.Core/       # Domain logic, models, persistence
 │   ├── Ledge.App/        # WPF UI, windows, controls, services
+│   ├── Ledge.Search/     # On-demand CPU ONNX worker and disposable index
 │   └── Ledge.Native/     # Win32 P/Invoke (hotkeys, window styles)
 ├── tests/
 ├── build/
@@ -149,7 +165,7 @@ Ledge/
 └── LICENSE
 ```
 
-**Tech Stack**: WPF on .NET 8, C#, Win32 P/Invoke, JSON persistence
+**Tech Stack**: WPF on .NET 10, C#, Win32 P/Invoke, JSON persistence, CPU ONNX Runtime
 
 ---
 

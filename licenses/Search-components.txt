@@ -1,0 +1,17 @@
+Ledge offline search
+
+Embedding model: BAAI/bge-small-en-v1.5, revision 5c38ec7c405ec4b44b94cc5a9bb96e735b38267a.
+Source: https://huggingface.co/BAAI/bge-small-en-v1.5
+MIT license: BGE-MIT.txt. Exported with CLS pooling and normalization; weights dynamically quantized to signed int8.
+
+Microsoft ONNX Runtime 1.20.1 and Microsoft.ML.Tokenizers 2.0.0:
+Their MIT licenses and third-party notices accompany this distribution.
+
+Microsoft Visual C++ runtime DLLs are redistributed unmodified from the Visual Studio
+x64 redistributable CRT directory. These Microsoft components retain their original
+copyrights and are not relicensed under Ledge's license.
+
+The installed application includes its .NET runtime and English search model. It does
+not download models, send note text to a server, or require Python. The disposable
+search cache contains derived embeddings and passage offsets; deleting it does not
+delete notes. It is protected by the user's normal Windows folder permissions.

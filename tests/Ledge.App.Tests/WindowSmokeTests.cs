@@ -35,6 +35,33 @@ public class WindowSmokeTests
                 var persistence = new FilePersistence(Settings.Default, directory);
                 var settings = new SettingsStore(persistence, Settings.Default);
                 using var store = new NoteStore(persistence);
+                VerifySearch(app, directory);
+                if (Environment.GetEnvironmentVariable("LEDGE_SEARCH_MEMORY") == "1") { app.Shutdown(); return; }
+                foreach (var paperTheme in new[] { "Light", "Dark" })
+                foreach (var paperEdge in new[] { DockEdge.Left, DockEdge.Right, DockEdge.Top })
+                {
+                    var resources = new ResourceDictionary { Source = new Uri($"pack://application:,,,/Ledge.App;component/Resources/Colors.{paperTheme}.xaml") };
+                    app.Resources.MergedDictionaries.Add(resources);
+                    var cards = new UniformGrid { Columns = 4, Margin = new Thickness(16) };
+                    var gallery = new Window { Width = 840, Height = 480, Content = cards, Background = (Brush)app.FindResource("BackgroundBrush") };
+                    foreach (var preset in NoteColorExtensions.Presets)
+                        cards.Children.Add(new DockTab { Edge = paperEdge, Width = 160, Note = Note.Create(preset.Name + "\nPaper without a fold", preset.Name) });
+                    gallery.Show();
+                    Pump(100);
+                    foreach (DockTab card in cards.Children)
+                    {
+                        var surface = (ContinuousSurface)card.FindName("TabBorder");
+                        Assert.True(surface.PaperTexture);
+                        Assert.IsType<SolidColorBrush>(surface.Background);
+                        Assert.Null(surface.Child.Clip);
+                        Assert.Null(surface.OpacityMask);
+                        Assert.Null(card.FindName("PaperFold"));
+                        Assert.InRange(Math.Abs(((RotateTransform)card.FindName("PaperTilt")).Angle), 0, 1.05);
+                    }
+                    Capture(gallery, $"paper-{paperTheme}-{paperEdge}");
+                    gallery.Close();
+                    app.Resources.MergedDictionaries.Remove(resources);
+                }
                 var deleted = store.Add("Undo countdown test");
                 store.Delete(deleted);
                 var toast = new ToastNotificationWindow(() => store.UndoRemaining) { Message = "Deleted. 10s to undo." };
@@ -467,7 +494,7 @@ public class WindowSmokeTests
         }) { IsBackground = true };
         thread.SetApartmentState(ApartmentState.STA);
         thread.Start();
-        Assert.True(thread.Join(TimeSpan.FromSeconds(60)), "UI construction or shutdown hung.");
+        Assert.True(thread.Join(TimeSpan.FromSeconds(Environment.GetEnvironmentVariable("LEDGE_SEARCH_MEMORY") == "1" ? 420 : 90)), "UI construction or shutdown hung.");
         Assert.Null(failure);
     }
 
@@ -535,6 +562,93 @@ public class WindowSmokeTests
         Assert.True(velocity < 0 && value > 0);
         for (var i = 0; i < 60; i++) SpringMotion.Advance(ref value, ref velocity, 50, 1.0 / 30);
         Assert.InRange(value, 49.999, 50.001);
+    }
+
+    private static void VerifySearch(Application app, string directory)
+    {
+        var persistence = new FilePersistence(Settings.Default, Path.Combine(directory, "search"));
+        var settings = new SettingsStore(persistence, Settings.Default with { UseSmartSearch = false });
+        using var store = new NoteStore(persistence);
+        var interview = store.Add("Recruiter call checklist\nReview the job description, rehearse examples of teamwork and prepare questions about the role.");
+        var invoice = store.Add("Invoice INV-2026-118\nAsk accounts about the overdue invoice.");
+        store.Archive(invoice);
+        var modelFolder = Environment.GetEnvironmentVariable("LEDGE_MODEL_DIR");
+        var appExe = Environment.GetEnvironmentVariable("LEDGE_APP_EXE");
+        var client = new Ledge.Search.SearchClient(appExe ?? "missing-search-worker.exe", modelFolder ?? "missing-model", Path.Combine(directory, "search-index.json"));
+        var window = new LibraryWindow(store, settings, client);
+        window.Show();
+        Pump(300);
+        Assert.Null(client.ProcessId);
+        var search = (Ledge.App.Controls.SearchBox)window.FindName("SearchBox");
+        var results = (ListView)window.FindName("SearchResults");
+        search.SearchText = "INV-2026-118";
+        Pump(750);
+        Assert.Equal(invoice.Id, Assert.Single(results.Items.OfType<NoteRow>()).Note.Id);
+        Assert.Contains("Archived", ((NoteRow)results.Items[0]).SearchMetaText);
+        Assert.Contains("INV-2026-118", ((NoteRow)results.Items[0]).PreviewText + ((NoteRow)results.Items[0]).Excerpt);
+        Assert.Null(client.ProcessId);
+        search.SearchText = "invoice";
+        search.SearchText = "teamwork";
+        Pump(750);
+        Assert.Equal(interview.Id, Assert.Single(results.Items.OfType<NoteRow>()).Note.Id);
+        store.Delete(interview);
+        Assert.Empty(results.Items);
+        Pump(800);
+        Assert.Empty(results.Items);
+        store.UndoDelete();
+        Pump(1000);
+        Assert.Equal(interview.Id, Assert.Single(results.Items.OfType<NoteRow>()).Note.Id);
+        var memoryCheck = Environment.GetEnvironmentVariable("LEDGE_SEARCH_MEMORY") == "1";
+        if (memoryCheck)
+        {
+            for (var i = 0; i < 5; i++)
+            {
+                var noteWindow = new NoteWindow(interview, store, settings);
+                noteWindow.Show(); Pump(100); noteWindow.Close();
+            }
+            var dock = new DockWindow(store, settings);
+            dock.Show();
+            foreach (var edge in new[] { DockEdge.Left, DockEdge.Top, DockEdge.Right }) { settings.DockEdge = edge; Pump(600); }
+            dock.Close();
+            Pump(2000);
+        }
+        using var parent = System.Diagnostics.Process.GetCurrentProcess();
+        parent.Refresh();
+        var baselinePrivate = parent.PrivateMemorySize64;
+        var baselineWorking = parent.WorkingSet64;
+        settings.UseSmartSearch = true;
+        search.SearchText = "things to prepare before an interview";
+        for (var i = 0; i < 80 && !((TextBlock)window.FindName("SearchStatus")).Text.Contains("offline") && ((Button)window.FindName("RetrySearchButton")).Visibility != Visibility.Visible; i++) Pump(100);
+        if (modelFolder != null && appExe != null)
+        {
+            Assert.Contains(results.Items.OfType<NoteRow>(), r => r.Note.Id == interview.Id);
+            Assert.Contains("offline", ((TextBlock)window.FindName("SearchStatus")).Text);
+            foreach (var theme in new[] { "Light", "Dark" })
+            {
+                var resources = new ResourceDictionary { Source = new Uri($"pack://application:,,,/Ledge.App;component/Resources/Colors.{theme}.xaml") };
+                app.Resources.MergedDictionaries.Add(resources);
+                Capture(window, "semantic-search-" + theme);
+                app.Resources.MergedDictionaries.Remove(resources);
+            }
+            Assert.NotNull(client.ProcessId);
+            settings.SmartSearchEnabled = false;
+            Pump(100);
+            Assert.Null(client.ProcessId);
+            if (memoryCheck)
+            {
+                for (var second = 0; second < 300; second++) Pump(1000);
+                parent.Refresh();
+                var measurement = new { baseline_private_mib = baselinePrivate / 1048576d, after_private_mib = parent.PrivateMemorySize64 / 1048576d,
+                    baseline_working_set_mib = baselineWorking / 1048576d, after_working_set_mib = parent.WorkingSet64 / 1048576d,
+                    private_delta_mib = (parent.PrivateMemorySize64 - baselinePrivate) / 1048576d, idle_seconds = 300,
+                    note_windows_opened_and_closed = 5, dock_edges = 3, forced_gc = false, host = "WPF test host, warmed keyword baseline" };
+                File.WriteAllText(Environment.GetEnvironmentVariable("LEDGE_MEMORY_REPORT")!, System.Text.Json.JsonSerializer.Serialize(measurement, new System.Text.Json.JsonSerializerOptions { WriteIndented = true }));
+                Assert.True(parent.PrivateMemorySize64 - baselinePrivate < 10 * 1048576, "Parent retained more than 10 MiB after Smart search idle");
+            }
+        }
+        else Assert.Equal(Visibility.Visible, ((Button)window.FindName("RetrySearchButton")).Visibility);
+        window.Close();
+        Assert.Null(client.ProcessId);
     }
 
     private static void Capture(FrameworkElement window, string name, bool settle = true)

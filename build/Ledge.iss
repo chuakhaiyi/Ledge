@@ -1,5 +1,5 @@
 #ifndef AppVersion
-  #define AppVersion "1.0.10"
+  #define AppVersion "2.0.0"
 #endif
 #ifndef PublishDir
   #define PublishDir SourcePath + "..\artifacts\app"
@@ -35,6 +35,14 @@ Name: "desktopicon"; Description: "Create a desktop shortcut"; Flags: unchecked
 
 [Files]
 Source: "{#PublishDir}\Ledge.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#PublishDir}\models\search\model.onnx"; DestDir: "{app}\models\search"; Flags: ignoreversion
+Source: "{#PublishDir}\models\search\vocab.txt"; DestDir: "{app}\models\search"; Flags: ignoreversion
+Source: "{#PublishDir}\models\search\manifest.json"; DestDir: "{app}\models\search"; Flags: ignoreversion
+Source: "{#PublishDir}\msvcp140.dll"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#PublishDir}\msvcp140_1.dll"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#PublishDir}\vcruntime140.dll"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#PublishDir}\vcruntime140_1.dll"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#PublishDir}\licenses\*"; DestDir: "{app}\licenses"; Flags: ignoreversion
 
 [Icons]
 Name: "{group}\Ledge"; Filename: "{app}\Ledge.exe"; IconFilename: "{app}\Ledge.exe"

@@ -1,0 +1,12 @@
+{
+  "baseline_private_mib": 162.18359375,
+  "after_private_mib": 160.6796875,
+  "baseline_working_set_mib": 273.29296875,
+  "after_working_set_mib": 12.8671875,
+  "private_delta_mib": -1.50390625,
+  "idle_seconds": 300,
+  "note_windows_opened_and_closed": 5,
+  "dock_edges": 3,
+  "forced_gc": false,
+  "host": "WPF test host, warmed keyword baseline"
+}

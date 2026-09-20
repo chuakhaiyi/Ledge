@@ -10,6 +10,9 @@ public partial class SettingsPanel : UserControl
 {
     private readonly SettingsStore _settingsStore;
     private bool _loadingMonitors;
+    public event Action? RebuildSearchRequested;
+    public void SetSearchStatus(string text) => SearchMaintenanceStatus.Text = text;
+    private void RebuildSearch_Click(object sender, RoutedEventArgs e) => RebuildSearchRequested?.Invoke();
 
     public SettingsPanel(SettingsStore settingsStore)
     {
@@ -62,6 +65,8 @@ public partial class SettingsPanel : UserControl
             _settingsStore.DockMonitorId = null;
             _settingsStore.Theme = AppTheme.System;
             _settingsStore.ShowDockOnHover = true;
+            _settingsStore.SmartSearchEnabled = true;
+            _settingsStore.UseSmartSearch = true;
             _settingsStore.StartWithWindows = false;
             _settingsStore.PortableMode = false;
             _settingsStore.NewNoteHotkey = new HotkeyBinding(1 | 2, (int)VirtualKey.N);

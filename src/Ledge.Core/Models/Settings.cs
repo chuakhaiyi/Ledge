@@ -110,6 +110,8 @@ public record Settings
     public bool StartWithWindows { get; set; } = false;
     public bool PortableMode { get; set; } = false;
     public bool ShowDockOnHover { get; set; } = true;
+    public bool SmartSearchEnabled { get; set; } = true;
+    public bool UseSmartSearch { get; set; } = true;
     public HotkeyBinding NewNoteHotkey { get; set; } = new(1 | 2, (int)VirtualKey.N); // Ctrl+Alt+N
     public HotkeyBinding LibraryHotkey { get; set; } = new(1 | 2, (int)VirtualKey.A);  // Ctrl+Alt+A
     public HotkeyBinding ArchiveHotkey { get; set; } = new(1 | 2, (int)VirtualKey.L);  // Ctrl+Alt+L

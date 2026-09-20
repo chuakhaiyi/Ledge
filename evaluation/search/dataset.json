@@ -1,0 +1,1827 @@
+{
+  "label": "Synthetic AI-authored English retrieval fixture; not independently human reviewed",
+  "notes": [
+    {
+      "id": "n000",
+      "text": "Recruiter call checklist\nCharge the headset, test the microphone, review the job description and prepare two questions about the team."
+    },
+    {
+      "id": "d000-receipt",
+      "text": "Recruiter call checklist — receipt\nReceipt filed for recruiter call checklist. The expense was reimbursed last month. Keep the scanned receipt until the annual review."
+    },
+    {
+      "id": "d000-calendar",
+      "text": "Recruiter call checklist — calendar\nPrevious discussion about recruiter call checklist took place on Tuesday at noon. The next meeting time has not been agreed."
+    },
+    {
+      "id": "d000-archive",
+      "text": "Recruiter call checklist — archive\nOld draft about recruiter call checklist was withdrawn. The outline is incomplete and contains no current instructions. Ask the organiser for the replacement."
+    },
+    {
+      "id": "n001",
+      "text": "Cabin bag essentials\nPack the passport, boarding pass, charger and prescription medicine in the small bag that goes on the plane."
+    },
+    {
+      "id": "d001-receipt",
+      "text": "Cabin bag essentials — receipt\nReceipt filed for cabin bag essentials. The expense was reimbursed last month. Keep the scanned receipt until the annual review."
+    },
+    {
+      "id": "d001-calendar",
+      "text": "Cabin bag essentials — calendar\nPrevious discussion about cabin bag essentials took place on Tuesday at noon. The next meeting time has not been agreed."
+    },
+    {
+      "id": "d001-archive",
+      "text": "Cabin bag essentials — archive\nOld draft about cabin bag essentials was withdrawn. The outline is incomplete and contains no current instructions. Ask the organiser for the replacement."
+    },
+    {
+      "id": "n002",
+      "text": "Weekly meal prep\nCook a pot of lentils, roast vegetables and divide the portions into five lunch containers on Sunday."
+    },
+    {
+      "id": "d002-receipt",
+      "text": "Weekly meal prep — receipt\nReceipt filed for weekly meal prep. The expense was reimbursed last month. Keep the scanned receipt until the annual review."
+    },
+    {
+      "id": "d002-calendar",
+      "text": "Weekly meal prep — calendar\nPrevious discussion about weekly meal prep took place on Tuesday at noon. The next meeting time has not been agreed."
+    },
+    {
+      "id": "d002-archive",
+      "text": "Weekly meal prep — archive\nOld draft about weekly meal prep was withdrawn. The outline is incomplete and contains no current instructions. Ask the organiser for the replacement."
+    },
+    {
+      "id": "n003",
+      "text": "Moving day reminders\nPhotograph the utility meters, return the keys and tell the bank the new mailing address before leaving the flat."
+    },
+    {
+      "id": "d003-receipt",
+      "text": "Moving day reminders — receipt\nReceipt filed for moving day reminders. The expense was reimbursed last month. Keep the scanned receipt until the annual review."
+    },
+    {
+      "id": "d003-calendar",
+      "text": "Moving day reminders — calendar\nPrevious discussion about moving day reminders took place on Tuesday at noon. The next meeting time has not been agreed."
+    },
+    {
+      "id": "d003-archive",
+      "text": "Moving day reminders — archive\nOld draft about moving day reminders was withdrawn. The outline is incomplete and contains no current instructions. Ask the organiser for the replacement."
+    },
+    {
+      "id": "n004",
+      "text": "Database coursework\nCompare a full table scan with a B-tree index. Record execution plans before and after adding an index on customer_id."
+    },
+    {
+      "id": "d004-receipt",
+      "text": "Database coursework — receipt\nReceipt filed for database coursework. The expense was reimbursed last month. Keep the scanned receipt until the annual review."
+    },
+    {
+      "id": "d004-calendar",
+      "text": "Database coursework — calendar\nPrevious discussion about database coursework took place on Tuesday at noon. The next meeting time has not been agreed."
+    },
+    {
+      "id": "d004-archive",
+      "text": "Database coursework — archive\nOld draft about database coursework was withdrawn. The outline is incomplete and contains no current instructions. Ask the organiser for the replacement."
+    },
+    {
+      "id": "n005",
+      "text": "Rainy commute\nLeave waterproof shoes and a compact umbrella in the office drawer. Keep a dry pair of socks there too."
+    },
+    {
+      "id": "d005-receipt",
+      "text": "Rainy commute — receipt\nReceipt filed for rainy commute. The expense was reimbursed last month. Keep the scanned receipt until the annual review."
+    },
+    {
+      "id": "d005-calendar",
+      "text": "Rainy commute — calendar\nPrevious discussion about rainy commute took place on Tuesday at noon. The next meeting time has not been agreed."
+    },
+    {
+      "id": "d005-archive",
+      "text": "Rainy commute — archive\nOld draft about rainy commute was withdrawn. The outline is incomplete and contains no current instructions. Ask the organiser for the replacement."
+    },
+    {
+      "id": "n006",
+      "text": "Quiet study routine\nPut the phone in another room, work for twenty-five minutes, then take a five-minute break."
+    },
+    {
+      "id": "d006-receipt",
+      "text": "Quiet study routine — receipt\nReceipt filed for quiet study routine. The expense was reimbursed last month. Keep the scanned receipt until the annual review."
+    },
+    {
+      "id": "d006-calendar",
+      "text": "Quiet study routine — calendar\nPrevious discussion about quiet study routine took place on Tuesday at noon. The next meeting time has not been agreed."
+    },
+    {
+      "id": "d006-archive",
+      "text": "Quiet study routine — archive\nOld draft about quiet study routine was withdrawn. The outline is incomplete and contains no current instructions. Ask the organiser for the replacement."
+    },
+    {
+      "id": "n007",
+      "text": "Annual eye appointment\nBring the current glasses and a list of changes in vision. Ask whether the prescription needs updating."
+    },
+    {
+      "id": "d007-receipt",
+      "text": "Annual eye appointment — receipt\nReceipt filed for annual eye appointment. The expense was reimbursed last month. Keep the scanned receipt until the annual review."
+    },
+    {
+      "id": "d007-calendar",
+      "text": "Annual eye appointment — calendar\nPrevious discussion about annual eye appointment took place on Tuesday at noon. The next meeting time has not been agreed."
+    },
+    {
+      "id": "d007-archive",
+      "text": "Annual eye appointment — archive\nOld draft about annual eye appointment was withdrawn. The outline is incomplete and contains no current instructions. Ask the organiser for the replacement."
+    },
+    {
+      "id": "n008",
+      "text": "Router reset\nHold the rear reset button for ten seconds only after saving the Wi-Fi configuration. Re-enter the ISP credentials afterward."
+    },
+    {
+      "id": "d008-receipt",
+      "text": "Router reset — receipt\nReceipt filed for router reset. The expense was reimbursed last month. Keep the scanned receipt until the annual review."
+    },
+    {
+      "id": "d008-calendar",
+      "text": "Router reset — calendar\nPrevious discussion about router reset took place on Tuesday at noon. The next meeting time has not been agreed."
+    },
+    {
+      "id": "d008-archive",
+      "text": "Router reset — archive\nOld draft about router reset was withdrawn. The outline is incomplete and contains no current instructions. Ask the organiser for the replacement."
+    },
+    {
+      "id": "n009",
+      "text": "Presentation rehearsal\nRun through the slides out loud, time each section and practise the opening without reading the screen."
+    },
+    {
+      "id": "d009-receipt",
+      "text": "Presentation rehearsal — receipt\nReceipt filed for presentation rehearsal. The expense was reimbursed last month. Keep the scanned receipt until the annual review."
+    },
+    {
+      "id": "d009-calendar",
+      "text": "Presentation rehearsal — calendar\nPrevious discussion about presentation rehearsal took place on Tuesday at noon. The next meeting time has not been agreed."
+    },
+    {
+      "id": "d009-archive",
+      "text": "Presentation rehearsal — archive\nOld draft about presentation rehearsal was withdrawn. The outline is incomplete and contains no current instructions. Ask the organiser for the replacement."
+    },
+    {
+      "id": "n010",
+      "text": "Bike puncture kit\nCarry tyre levers, a spare tube and a miniature pump. Check the wheel for glass before inserting the replacement."
+    },
+    {
+      "id": "d010-receipt",
+      "text": "Bike puncture kit — receipt\nReceipt filed for bike puncture kit. The expense was reimbursed last month. Keep the scanned receipt until the annual review."
+    },
+    {
+      "id": "d010-calendar",
+      "text": "Bike puncture kit — calendar\nPrevious discussion about bike puncture kit took place on Tuesday at noon. The next meeting time has not been agreed."
+    },
+    {
+      "id": "d010-archive",
+      "text": "Bike puncture kit — archive\nOld draft about bike puncture kit was withdrawn. The outline is incomplete and contains no current instructions. Ask the organiser for the replacement."
+    },
+    {
+      "id": "n011",
+      "text": "Gift for Maya\nMaya likes ceramic mugs and mint tea. Avoid scented candles because the fragrance gives her headaches."
+    },
+    {
+      "id": "d011-receipt",
+      "text": "Gift for Maya — receipt\nReceipt filed for gift for maya. The expense was reimbursed last month. Keep the scanned receipt until the annual review."
+    },
+    {
+      "id": "d011-calendar",
+      "text": "Gift for Maya — calendar\nPrevious discussion about gift for maya took place on Tuesday at noon. The next meeting time has not been agreed."
+    },
+    {
+      "id": "d011-archive",
+      "text": "Gift for Maya — archive\nOld draft about gift for maya was withdrawn. The outline is incomplete and contains no current instructions. Ask the organiser for the replacement."
+    },
+    {
+      "id": "n012",
+      "text": "Passport renewal\nBring the old travel document, two recent photos and the appointment confirmation to the immigration office."
+    },
+    {
+      "id": "d012-receipt",
+      "text": "Passport renewal — receipt\nReceipt filed for passport renewal. The expense was reimbursed last month. Keep the scanned receipt until the annual review."
+    },
+    {
+      "id": "d012-calendar",
+      "text": "Passport renewal — calendar\nPrevious discussion about passport renewal took place on Tuesday at noon. The next meeting time has not been agreed."
+    },
+    {
+      "id": "d012-archive",
+      "text": "Passport renewal — archive\nOld draft about passport renewal was withdrawn. The outline is incomplete and contains no current instructions. Ask the organiser for the replacement."
+    },
+    {
+      "id": "n013",
+      "text": "Desk ergonomics\nRaise the display to eye level, support the lower back and keep both feet flat on the floor."
+    },
+    {
+      "id": "d013-receipt",
+      "text": "Desk ergonomics — receipt\nReceipt filed for desk ergonomics. The expense was reimbursed last month. Keep the scanned receipt until the annual review."
+    },
+    {
+      "id": "d013-calendar",
+      "text": "Desk ergonomics — calendar\nPrevious discussion about desk ergonomics took place on Tuesday at noon. The next meeting time has not been agreed."
+    },
+    {
+      "id": "d013-archive",
+      "text": "Desk ergonomics — archive\nOld draft about desk ergonomics was withdrawn. The outline is incomplete and contains no current instructions. Ask the organiser for the replacement."
+    },
+    {
+      "id": "n014",
+      "text": "Emergency fund\nKeep three months of essential expenses in a separate savings account before making speculative investments."
+    },
+    {
+      "id": "d014-receipt",
+      "text": "Emergency fund — receipt\nReceipt filed for emergency fund. The expense was reimbursed last month. Keep the scanned receipt until the annual review."
+    },
+    {
+      "id": "d014-calendar",
+      "text": "Emergency fund — calendar\nPrevious discussion about emergency fund took place on Tuesday at noon. The next meeting time has not been agreed."
+    },
+    {
+      "id": "d014-archive",
+      "text": "Emergency fund — archive\nOld draft about emergency fund was withdrawn. The outline is incomplete and contains no current instructions. Ask the organiser for the replacement."
+    },
+    {
+      "id": "n015",
+      "text": "Dry plant rescue\nCheck soil moisture with a finger before adding water. Yellow leaves may mean overwatering rather than thirst."
+    },
+    {
+      "id": "d015-receipt",
+      "text": "Dry plant rescue — receipt\nReceipt filed for dry plant rescue. The expense was reimbursed last month. Keep the scanned receipt until the annual review."
+    },
+    {
+      "id": "d015-calendar",
+      "text": "Dry plant rescue — calendar\nPrevious discussion about dry plant rescue took place on Tuesday at noon. The next meeting time has not been agreed."
+    },
+    {
+      "id": "d015-archive",
+      "text": "Dry plant rescue — archive\nOld draft about dry plant rescue was withdrawn. The outline is incomplete and contains no current instructions. Ask the organiser for the replacement."
+    },
+    {
+      "id": "n016",
+      "text": "Cold brew recipe\nMix coarse coffee grounds with cold water. Refrigerate overnight and strain through a paper filter in the morning."
+    },
+    {
+      "id": "d016-receipt",
+      "text": "Cold brew recipe — receipt\nReceipt filed for cold brew recipe. The expense was reimbursed last month. Keep the scanned receipt until the annual review."
+    },
+    {
+      "id": "d016-calendar",
+      "text": "Cold brew recipe — calendar\nPrevious discussion about cold brew recipe took place on Tuesday at noon. The next meeting time has not been agreed."
+    },
+    {
+      "id": "d016-archive",
+      "text": "Cold brew recipe — archive\nOld draft about cold brew recipe was withdrawn. The outline is incomplete and contains no current instructions. Ask the organiser for the replacement."
+    },
+    {
+      "id": "n017",
+      "text": "Hotel arrival\nBooking reference HJ-48291. Reception closes at 10 pm; call ahead for the key safe code if the train is delayed."
+    },
+    {
+      "id": "d017-receipt",
+      "text": "Hotel arrival — receipt\nReceipt filed for hotel arrival. The expense was reimbursed last month. Keep the scanned receipt until the annual review."
+    },
+    {
+      "id": "d017-calendar",
+      "text": "Hotel arrival — calendar\nPrevious discussion about hotel arrival took place on Tuesday at noon. The next meeting time has not been agreed."
+    },
+    {
+      "id": "d017-archive",
+      "text": "Hotel arrival — archive\nOld draft about hotel arrival was withdrawn. The outline is incomplete and contains no current instructions. Ask the organiser for the replacement."
+    },
+    {
+      "id": "n018",
+      "text": "Model evaluation\nSplit the data before fitting preprocessing. Compare validation metrics and reserve the test set for the final result."
+    },
+    {
+      "id": "d018-receipt",
+      "text": "Model evaluation — receipt\nReceipt filed for model evaluation. The expense was reimbursed last month. Keep the scanned receipt until the annual review."
+    },
+    {
+      "id": "d018-calendar",
+      "text": "Model evaluation — calendar\nPrevious discussion about model evaluation took place on Tuesday at noon. The next meeting time has not been agreed."
+    },
+    {
+      "id": "d018-archive",
+      "text": "Model evaluation — archive\nOld draft about model evaluation was withdrawn. The outline is incomplete and contains no current instructions. Ask the organiser for the replacement."
+    },
+    {
+      "id": "n019",
+      "text": "Phone backup\nCopy photos to the laptop and export contacts before restoring factory settings. Verify a few files open correctly."
+    },
+    {
+      "id": "d019-receipt",
+      "text": "Phone backup — receipt\nReceipt filed for phone backup. The expense was reimbursed last month. Keep the scanned receipt until the annual review."
+    },
+    {
+      "id": "d019-calendar",
+      "text": "Phone backup — calendar\nPrevious discussion about phone backup took place on Tuesday at noon. The next meeting time has not been agreed."
+    },
+    {
+      "id": "d019-archive",
+      "text": "Phone backup — archive\nOld draft about phone backup was withdrawn. The outline is incomplete and contains no current instructions. Ask the organiser for the replacement."
+    },
+    {
+      "id": "n020",
+      "text": "Vet visit\nWrite down when Milo stopped eating and take a stool sample. Mention the new brand of food."
+    },
+    {
+      "id": "d020-receipt",
+      "text": "Vet visit — receipt\nReceipt filed for vet visit. The expense was reimbursed last month. Keep the scanned receipt until the annual review."
+    },
+    {
+      "id": "d020-calendar",
+      "text": "Vet visit — calendar\nPrevious discussion about vet visit took place on Tuesday at noon. The next meeting time has not been agreed."
+    },
+    {
+      "id": "d020-archive",
+      "text": "Vet visit — archive\nOld draft about vet visit was withdrawn. The outline is incomplete and contains no current instructions. Ask the organiser for the replacement."
+    },
+    {
+      "id": "n021",
+      "text": "Rental deposit\nTake dated pictures of every room and keep the signed inventory. Email damage reports before moving furniture in."
+    },
+    {
+      "id": "d021-receipt",
+      "text": "Rental deposit — receipt\nReceipt filed for rental deposit. The expense was reimbursed last month. Keep the scanned receipt until the annual review."
+    },
+    {
+      "id": "d021-calendar",
+      "text": "Rental deposit — calendar\nPrevious discussion about rental deposit took place on Tuesday at noon. The next meeting time has not been agreed."
+    },
+    {
+      "id": "d021-archive",
+      "text": "Rental deposit — archive\nOld draft about rental deposit was withdrawn. The outline is incomplete and contains no current instructions. Ask the organiser for the replacement."
+    },
+    {
+      "id": "n022",
+      "text": "Running recovery\nAfter a hard session, do an easy walk, drink water and sleep early. Do not repeat intervals the next morning."
+    },
+    {
+      "id": "d022-receipt",
+      "text": "Running recovery — receipt\nReceipt filed for running recovery. The expense was reimbursed last month. Keep the scanned receipt until the annual review."
+    },
+    {
+      "id": "d022-calendar",
+      "text": "Running recovery — calendar\nPrevious discussion about running recovery took place on Tuesday at noon. The next meeting time has not been agreed."
+    },
+    {
+      "id": "d022-archive",
+      "text": "Running recovery — archive\nOld draft about running recovery was withdrawn. The outline is incomplete and contains no current instructions. Ask the organiser for the replacement."
+    },
+    {
+      "id": "n023",
+      "text": "Scholarship submission\nApplication ID EDU-7316. Upload the transcript and ask the referee to send a recommendation before Friday."
+    },
+    {
+      "id": "d023-receipt",
+      "text": "Scholarship submission — receipt\nReceipt filed for scholarship submission. The expense was reimbursed last month. Keep the scanned receipt until the annual review."
+    },
+    {
+      "id": "d023-calendar",
+      "text": "Scholarship submission — calendar\nPrevious discussion about scholarship submission took place on Tuesday at noon. The next meeting time has not been agreed."
+    },
+    {
+      "id": "d023-archive",
+      "text": "Scholarship submission — archive\nOld draft about scholarship submission was withdrawn. The outline is incomplete and contains no current instructions. Ask the organiser for the replacement."
+    },
+    {
+      "id": "n024",
+      "text": "Bread proofing\nLet the dough rise until doubled. If the kitchen is cold, move the bowl near a warm switched-off oven."
+    },
+    {
+      "id": "d024-receipt",
+      "text": "Bread proofing — receipt\nReceipt filed for bread proofing. The expense was reimbursed last month. Keep the scanned receipt until the annual review."
+    },
+    {
+      "id": "d024-calendar",
+      "text": "Bread proofing — calendar\nPrevious discussion about bread proofing took place on Tuesday at noon. The next meeting time has not been agreed."
+    },
+    {
+      "id": "d024-archive",
+      "text": "Bread proofing — archive\nOld draft about bread proofing was withdrawn. The outline is incomplete and contains no current instructions. Ask the organiser for the replacement."
+    },
+    {
+      "id": "n025",
+      "text": "Lost bank card\nFreeze the card in the banking app, review recent transactions and request a replacement. Never share the PIN."
+    },
+    {
+      "id": "d025-receipt",
+      "text": "Lost bank card — receipt\nReceipt filed for lost bank card. The expense was reimbursed last month. Keep the scanned receipt until the annual review."
+    },
+    {
+      "id": "d025-calendar",
+      "text": "Lost bank card — calendar\nPrevious discussion about lost bank card took place on Tuesday at noon. The next meeting time has not been agreed."
+    },
+    {
+      "id": "d025-archive",
+      "text": "Lost bank card — archive\nOld draft about lost bank card was withdrawn. The outline is incomplete and contains no current instructions. Ask the organiser for the replacement."
+    },
+    {
+      "id": "n026",
+      "text": "Git recovery\nUse git reflog to find the earlier commit, then create a rescue branch before attempting any reset."
+    },
+    {
+      "id": "d026-receipt",
+      "text": "Git recovery — receipt\nReceipt filed for git recovery. The expense was reimbursed last month. Keep the scanned receipt until the annual review."
+    },
+    {
+      "id": "d026-calendar",
+      "text": "Git recovery — calendar\nPrevious discussion about git recovery took place on Tuesday at noon. The next meeting time has not been agreed."
+    },
+    {
+      "id": "d026-archive",
+      "text": "Git recovery — archive\nOld draft about git recovery was withdrawn. The outline is incomplete and contains no current instructions. Ask the organiser for the replacement."
+    },
+    {
+      "id": "n027",
+      "text": "Laundry symbols\nWash wool on a cool gentle cycle and lay it flat to dry. Hot water and a tumble dryer can shrink it."
+    },
+    {
+      "id": "d027-receipt",
+      "text": "Laundry symbols — receipt\nReceipt filed for laundry symbols. The expense was reimbursed last month. Keep the scanned receipt until the annual review."
+    },
+    {
+      "id": "d027-calendar",
+      "text": "Laundry symbols — calendar\nPrevious discussion about laundry symbols took place on Tuesday at noon. The next meeting time has not been agreed."
+    },
+    {
+      "id": "d027-archive",
+      "text": "Laundry symbols — archive\nOld draft about laundry symbols was withdrawn. The outline is incomplete and contains no current instructions. Ask the organiser for the replacement."
+    },
+    {
+      "id": "n028",
+      "text": "Family reunion\nAsk each household for dietary restrictions and headcount. Reserve two large tables near the entrance for grandparents."
+    },
+    {
+      "id": "d028-receipt",
+      "text": "Family reunion — receipt\nReceipt filed for family reunion. The expense was reimbursed last month. Keep the scanned receipt until the annual review."
+    },
+    {
+      "id": "d028-calendar",
+      "text": "Family reunion — calendar\nPrevious discussion about family reunion took place on Tuesday at noon. The next meeting time has not been agreed."
+    },
+    {
+      "id": "d028-archive",
+      "text": "Family reunion — archive\nOld draft about family reunion was withdrawn. The outline is incomplete and contains no current instructions. Ask the organiser for the replacement."
+    },
+    {
+      "id": "n029",
+      "text": "Smoke alarm check\nPress the test button monthly and replace a weak battery. Do not disconnect the detector while cooking."
+    },
+    {
+      "id": "d029-receipt",
+      "text": "Smoke alarm check — receipt\nReceipt filed for smoke alarm check. The expense was reimbursed last month. Keep the scanned receipt until the annual review."
+    },
+    {
+      "id": "d029-calendar",
+      "text": "Smoke alarm check — calendar\nPrevious discussion about smoke alarm check took place on Tuesday at noon. The next meeting time has not been agreed."
+    },
+    {
+      "id": "d029-archive",
+      "text": "Smoke alarm check — archive\nOld draft about smoke alarm check was withdrawn. The outline is incomplete and contains no current instructions. Ask the organiser for the replacement."
+    },
+    {
+      "id": "n030",
+      "text": "Freelance invoice\nSend invoice INV-2026-118 to accounts@northstar.example. Payment is due thirty days after receipt."
+    },
+    {
+      "id": "d030-receipt",
+      "text": "Freelance invoice — receipt\nReceipt filed for freelance invoice. The expense was reimbursed last month. Keep the scanned receipt until the annual review."
+    },
+    {
+      "id": "d030-calendar",
+      "text": "Freelance invoice — calendar\nPrevious discussion about freelance invoice took place on Tuesday at noon. The next meeting time has not been agreed."
+    },
+    {
+      "id": "d030-archive",
+      "text": "Freelance invoice — archive\nOld draft about freelance invoice was withdrawn. The outline is incomplete and contains no current instructions. Ask the organiser for the replacement."
+    },
+    {
+      "id": "n031",
+      "text": "Train connection\nThere are only eight minutes to change platforms at Central. Sit near the exit and check the departure board immediately."
+    },
+    {
+      "id": "d031-receipt",
+      "text": "Train connection — receipt\nReceipt filed for train connection. The expense was reimbursed last month. Keep the scanned receipt until the annual review."
+    },
+    {
+      "id": "d031-calendar",
+      "text": "Train connection — calendar\nPrevious discussion about train connection took place on Tuesday at noon. The next meeting time has not been agreed."
+    },
+    {
+      "id": "d031-archive",
+      "text": "Train connection — archive\nOld draft about train connection was withdrawn. The outline is incomplete and contains no current instructions. Ask the organiser for the replacement."
+    },
+    {
+      "id": "n032",
+      "text": "Food allergy reminder\nSam cannot eat peanuts. Check sauces and shared cooking utensils, not just the ingredient list on the main dish."
+    },
+    {
+      "id": "d032-receipt",
+      "text": "Food allergy reminder — receipt\nReceipt filed for food allergy reminder. The expense was reimbursed last month. Keep the scanned receipt until the annual review."
+    },
+    {
+      "id": "d032-calendar",
+      "text": "Food allergy reminder — calendar\nPrevious discussion about food allergy reminder took place on Tuesday at noon. The next meeting time has not been agreed."
+    },
+    {
+      "id": "d032-archive",
+      "text": "Food allergy reminder — archive\nOld draft about food allergy reminder was withdrawn. The outline is incomplete and contains no current instructions. Ask the organiser for the replacement."
+    },
+    {
+      "id": "n033",
+      "text": "Exam revision\nPractise recalling answers without the textbook, then revisit difficult topics after one, three and seven days."
+    },
+    {
+      "id": "d033-receipt",
+      "text": "Exam revision — receipt\nReceipt filed for exam revision. The expense was reimbursed last month. Keep the scanned receipt until the annual review."
+    },
+    {
+      "id": "d033-calendar",
+      "text": "Exam revision — calendar\nPrevious discussion about exam revision took place on Tuesday at noon. The next meeting time has not been agreed."
+    },
+    {
+      "id": "d033-archive",
+      "text": "Exam revision — archive\nOld draft about exam revision was withdrawn. The outline is incomplete and contains no current instructions. Ask the organiser for the replacement."
+    },
+    {
+      "id": "n034",
+      "text": "Laptop overheating\nClear dust from the vents and use the computer on a hard surface. Do not cover the fan intake with bedding."
+    },
+    {
+      "id": "d034-receipt",
+      "text": "Laptop overheating — receipt\nReceipt filed for laptop overheating. The expense was reimbursed last month. Keep the scanned receipt until the annual review."
+    },
+    {
+      "id": "d034-calendar",
+      "text": "Laptop overheating — calendar\nPrevious discussion about laptop overheating took place on Tuesday at noon. The next meeting time has not been agreed."
+    },
+    {
+      "id": "d034-archive",
+      "text": "Laptop overheating — archive\nOld draft about laptop overheating was withdrawn. The outline is incomplete and contains no current instructions. Ask the organiser for the replacement."
+    },
+    {
+      "id": "n035",
+      "text": "Swimming lesson\nBring goggles, a towel and a padlock for the changing-room locker. Arrive early to get used to the pool."
+    },
+    {
+      "id": "d035-receipt",
+      "text": "Swimming lesson — receipt\nReceipt filed for swimming lesson. The expense was reimbursed last month. Keep the scanned receipt until the annual review."
+    },
+    {
+      "id": "d035-calendar",
+      "text": "Swimming lesson — calendar\nPrevious discussion about swimming lesson took place on Tuesday at noon. The next meeting time has not been agreed."
+    },
+    {
+      "id": "d035-archive",
+      "text": "Swimming lesson — archive\nOld draft about swimming lesson was withdrawn. The outline is incomplete and contains no current instructions. Ask the organiser for the replacement."
+    },
+    {
+      "id": "n036",
+      "text": "Tax folder\nCollect payslips, charity receipts and deductible work expenses in the annual folder before filing the return."
+    },
+    {
+      "id": "d036-receipt",
+      "text": "Tax folder — receipt\nReceipt filed for tax folder. The expense was reimbursed last month. Keep the scanned receipt until the annual review."
+    },
+    {
+      "id": "d036-calendar",
+      "text": "Tax folder — calendar\nPrevious discussion about tax folder took place on Tuesday at noon. The next meeting time has not been agreed."
+    },
+    {
+      "id": "d036-archive",
+      "text": "Tax folder — archive\nOld draft about tax folder was withdrawn. The outline is incomplete and contains no current instructions. Ask the organiser for the replacement."
+    },
+    {
+      "id": "n037",
+      "text": "Kitchen knife care\nWash by hand, dry promptly and store in a sheath. Hone the edge regularly; avoid the dishwasher."
+    },
+    {
+      "id": "d037-receipt",
+      "text": "Kitchen knife care — receipt\nReceipt filed for kitchen knife care. The expense was reimbursed last month. Keep the scanned receipt until the annual review."
+    },
+    {
+      "id": "d037-calendar",
+      "text": "Kitchen knife care — calendar\nPrevious discussion about kitchen knife care took place on Tuesday at noon. The next meeting time has not been agreed."
+    },
+    {
+      "id": "d037-archive",
+      "text": "Kitchen knife care — archive\nOld draft about kitchen knife care was withdrawn. The outline is incomplete and contains no current instructions. Ask the organiser for the replacement."
+    },
+    {
+      "id": "n038",
+      "text": "Conference networking\nPrepare a short introduction and follow up with people the next day. Mention something specific from the conversation."
+    },
+    {
+      "id": "d038-receipt",
+      "text": "Conference networking — receipt\nReceipt filed for conference networking. The expense was reimbursed last month. Keep the scanned receipt until the annual review."
+    },
+    {
+      "id": "d038-calendar",
+      "text": "Conference networking — calendar\nPrevious discussion about conference networking took place on Tuesday at noon. The next meeting time has not been agreed."
+    },
+    {
+      "id": "d038-archive",
+      "text": "Conference networking — archive\nOld draft about conference networking was withdrawn. The outline is incomplete and contains no current instructions. Ask the organiser for the replacement."
+    },
+    {
+      "id": "n039",
+      "text": "Car service\nThe engine oil and filter are due at 60000 km. Ask the mechanic to inspect the brake pads and tyre wear."
+    },
+    {
+      "id": "d039-receipt",
+      "text": "Car service — receipt\nReceipt filed for car service. The expense was reimbursed last month. Keep the scanned receipt until the annual review."
+    },
+    {
+      "id": "d039-calendar",
+      "text": "Car service — calendar\nPrevious discussion about car service took place on Tuesday at noon. The next meeting time has not been agreed."
+    },
+    {
+      "id": "d039-archive",
+      "text": "Car service — archive\nOld draft about car service was withdrawn. The outline is incomplete and contains no current instructions. Ask the organiser for the replacement."
+    },
+    {
+      "id": "n040",
+      "text": "Apartment viewing\nCheck water pressure, mobile reception, window seals and noise from the street before signing a lease."
+    },
+    {
+      "id": "d040-receipt",
+      "text": "Apartment viewing — receipt\nReceipt filed for apartment viewing. The expense was reimbursed last month. Keep the scanned receipt until the annual review."
+    },
+    {
+      "id": "d040-calendar",
+      "text": "Apartment viewing — calendar\nPrevious discussion about apartment viewing took place on Tuesday at noon. The next meeting time has not been agreed."
+    },
+    {
+      "id": "d040-archive",
+      "text": "Apartment viewing — archive\nOld draft about apartment viewing was withdrawn. The outline is incomplete and contains no current instructions. Ask the organiser for the replacement."
+    },
+    {
+      "id": "n041",
+      "text": "Dog sitter instructions\nGive Pepper one scoop at 7 am and another at 6 pm. Keep the garden gate latched; she chases bicycles."
+    },
+    {
+      "id": "d041-receipt",
+      "text": "Dog sitter instructions — receipt\nReceipt filed for dog sitter instructions. The expense was reimbursed last month. Keep the scanned receipt until the annual review."
+    },
+    {
+      "id": "d041-calendar",
+      "text": "Dog sitter instructions — calendar\nPrevious discussion about dog sitter instructions took place on Tuesday at noon. The next meeting time has not been agreed."
+    },
+    {
+      "id": "d041-archive",
+      "text": "Dog sitter instructions — archive\nOld draft about dog sitter instructions was withdrawn. The outline is incomplete and contains no current instructions. Ask the organiser for the replacement."
+    },
+    {
+      "id": "n042",
+      "text": "Password manager migration\nExport the vault only on a trusted computer, import into the new manager and delete the unencrypted export afterward."
+    },
+    {
+      "id": "d042-receipt",
+      "text": "Password manager migration — receipt\nReceipt filed for password manager migration. The expense was reimbursed last month. Keep the scanned receipt until the annual review."
+    },
+    {
+      "id": "d042-calendar",
+      "text": "Password manager migration — calendar\nPrevious discussion about password manager migration took place on Tuesday at noon. The next meeting time has not been agreed."
+    },
+    {
+      "id": "d042-archive",
+      "text": "Password manager migration — archive\nOld draft about password manager migration was withdrawn. The outline is incomplete and contains no current instructions. Ask the organiser for the replacement."
+    },
+    {
+      "id": "n043",
+      "text": "Freezer inventory\nLabel each container with the date and use older portions first. Move tomorrow's dinner into the refrigerator tonight."
+    },
+    {
+      "id": "d043-receipt",
+      "text": "Freezer inventory — receipt\nReceipt filed for freezer inventory. The expense was reimbursed last month. Keep the scanned receipt until the annual review."
+    },
+    {
+      "id": "d043-calendar",
+      "text": "Freezer inventory — calendar\nPrevious discussion about freezer inventory took place on Tuesday at noon. The next meeting time has not been agreed."
+    },
+    {
+      "id": "d043-archive",
+      "text": "Freezer inventory — archive\nOld draft about freezer inventory was withdrawn. The outline is incomplete and contains no current instructions. Ask the organiser for the replacement."
+    },
+    {
+      "id": "n044",
+      "text": "Flight anxiety\nDownload calming music, practise slow breathing and tell the cabin crew if panic starts. Avoid extra espresso."
+    },
+    {
+      "id": "d044-receipt",
+      "text": "Flight anxiety — receipt\nReceipt filed for flight anxiety. The expense was reimbursed last month. Keep the scanned receipt until the annual review."
+    },
+    {
+      "id": "d044-calendar",
+      "text": "Flight anxiety — calendar\nPrevious discussion about flight anxiety took place on Tuesday at noon. The next meeting time has not been agreed."
+    },
+    {
+      "id": "d044-archive",
+      "text": "Flight anxiety — archive\nOld draft about flight anxiety was withdrawn. The outline is incomplete and contains no current instructions. Ask the organiser for the replacement."
+    },
+    {
+      "id": "misc-00",
+      "text": "Stationery shelf 1\nKeep the spare envelopes, blue pens and blank folders in tray 1. Inventory checked in September."
+    },
+    {
+      "id": "misc-01",
+      "text": "Stationery shelf 2\nKeep the spare envelopes, blue pens and blank folders in tray 2. Inventory checked in September."
+    },
+    {
+      "id": "misc-02",
+      "text": "Stationery shelf 3\nKeep the spare envelopes, blue pens and blank folders in tray 3. Inventory checked in September."
+    },
+    {
+      "id": "misc-03",
+      "text": "Stationery shelf 4\nKeep the spare envelopes, blue pens and blank folders in tray 4. Inventory checked in September."
+    },
+    {
+      "id": "misc-04",
+      "text": "Stationery shelf 5\nKeep the spare envelopes, blue pens and blank folders in tray 5. Inventory checked in September."
+    },
+    {
+      "id": "misc-05",
+      "text": "Stationery shelf 6\nKeep the spare envelopes, blue pens and blank folders in tray 6. Inventory checked in September."
+    },
+    {
+      "id": "misc-06",
+      "text": "Stationery shelf 7\nKeep the spare envelopes, blue pens and blank folders in tray 7. Inventory checked in September."
+    },
+    {
+      "id": "misc-07",
+      "text": "Stationery shelf 8\nKeep the spare envelopes, blue pens and blank folders in tray 8. Inventory checked in September."
+    },
+    {
+      "id": "misc-08",
+      "text": "Stationery shelf 9\nKeep the spare envelopes, blue pens and blank folders in tray 9. Inventory checked in September."
+    },
+    {
+      "id": "misc-09",
+      "text": "Stationery shelf 10\nKeep the spare envelopes, blue pens and blank folders in tray 10. Inventory checked in September."
+    },
+    {
+      "id": "misc-10",
+      "text": "Stationery shelf 11\nKeep the spare envelopes, blue pens and blank folders in tray 11. Inventory checked in September."
+    },
+    {
+      "id": "misc-11",
+      "text": "Stationery shelf 12\nKeep the spare envelopes, blue pens and blank folders in tray 12. Inventory checked in September."
+    },
+    {
+      "id": "misc-12",
+      "text": "Stationery shelf 13\nKeep the spare envelopes, blue pens and blank folders in tray 13. Inventory checked in September."
+    },
+    {
+      "id": "misc-13",
+      "text": "Stationery shelf 14\nKeep the spare envelopes, blue pens and blank folders in tray 14. Inventory checked in September."
+    },
+    {
+      "id": "misc-14",
+      "text": "Stationery shelf 15\nKeep the spare envelopes, blue pens and blank folders in tray 15. Inventory checked in September."
+    },
+    {
+      "id": "misc-15",
+      "text": "Stationery shelf 16\nKeep the spare envelopes, blue pens and blank folders in tray 16. Inventory checked in September."
+    },
+    {
+      "id": "misc-16",
+      "text": "Stationery shelf 17\nKeep the spare envelopes, blue pens and blank folders in tray 17. Inventory checked in September."
+    },
+    {
+      "id": "misc-17",
+      "text": "Stationery shelf 18\nKeep the spare envelopes, blue pens and blank folders in tray 18. Inventory checked in September."
+    },
+    {
+      "id": "misc-18",
+      "text": "Stationery shelf 19\nKeep the spare envelopes, blue pens and blank folders in tray 19. Inventory checked in September."
+    },
+    {
+      "id": "misc-19",
+      "text": "Stationery shelf 20\nKeep the spare envelopes, blue pens and blank folders in tray 20. Inventory checked in September."
+    }
+  ],
+  "queries": [
+    {
+      "id": "q000-meaning",
+      "split": "dev",
+      "category": "meaning",
+      "query": "things to prepare before an interview",
+      "relevant": [
+        "n000"
+      ]
+    },
+    {
+      "id": "q000-literal",
+      "split": "dev",
+      "category": "literal",
+      "query": "Recruiter call checklist",
+      "relevant": [
+        "n000"
+      ]
+    },
+    {
+      "id": "q001-meaning",
+      "split": "test",
+      "category": "meaning",
+      "query": "what should stay with me during a flight",
+      "relevant": [
+        "n001"
+      ]
+    },
+    {
+      "id": "q001-literal",
+      "split": "test",
+      "category": "literal",
+      "query": "boarding pass",
+      "relevant": [
+        "n001"
+      ]
+    },
+    {
+      "id": "q002-meaning",
+      "split": "test",
+      "category": "meaning",
+      "query": "making weekday lunches ahead of time",
+      "relevant": [
+        "n002"
+      ]
+    },
+    {
+      "id": "q002-literal",
+      "split": "test",
+      "category": "literal",
+      "query": "five lunch containers",
+      "relevant": [
+        "n002"
+      ]
+    },
+    {
+      "id": "q003-meaning",
+      "split": "dev",
+      "category": "meaning",
+      "query": "tasks when leaving my old apartment",
+      "relevant": [
+        "n003"
+      ]
+    },
+    {
+      "id": "q003-literal",
+      "split": "dev",
+      "category": "literal",
+      "query": "utility meters",
+      "relevant": [
+        "n003"
+      ]
+    },
+    {
+      "id": "q004-meaning",
+      "split": "test",
+      "category": "meaning",
+      "query": "how to make slow record lookups faster",
+      "relevant": [
+        "n004"
+      ]
+    },
+    {
+      "id": "q004-literal",
+      "split": "test",
+      "category": "literal",
+      "query": "customer_id",
+      "relevant": [
+        "n004"
+      ]
+    },
+    {
+      "id": "q005-meaning",
+      "split": "test",
+      "category": "meaning",
+      "query": "getting to work without soaking my feet",
+      "relevant": [
+        "n005"
+      ]
+    },
+    {
+      "id": "q005-literal",
+      "split": "test",
+      "category": "literal",
+      "query": "waterproof shoes",
+      "relevant": [
+        "n005"
+      ]
+    },
+    {
+      "id": "q006-meaning",
+      "split": "dev",
+      "category": "meaning",
+      "query": "how to concentrate without distractions",
+      "relevant": [
+        "n006"
+      ]
+    },
+    {
+      "id": "q006-literal",
+      "split": "dev",
+      "category": "literal",
+      "query": "twenty-five minutes",
+      "relevant": [
+        "n006"
+      ]
+    },
+    {
+      "id": "q007-meaning",
+      "split": "test",
+      "category": "meaning",
+      "query": "preparing to have my eyesight checked",
+      "relevant": [
+        "n007"
+      ]
+    },
+    {
+      "id": "q007-literal",
+      "split": "test",
+      "category": "literal",
+      "query": "Annual eye appointment",
+      "relevant": [
+        "n007"
+      ]
+    },
+    {
+      "id": "q008-meaning",
+      "split": "test",
+      "category": "meaning",
+      "query": "recovering the home internet box settings",
+      "relevant": [
+        "n008"
+      ]
+    },
+    {
+      "id": "q008-literal",
+      "split": "test",
+      "category": "literal",
+      "query": "ISP credentials",
+      "relevant": [
+        "n008"
+      ]
+    },
+    {
+      "id": "q009-meaning",
+      "split": "dev",
+      "category": "meaning",
+      "query": "getting ready to speak in front of people",
+      "relevant": [
+        "n009"
+      ]
+    },
+    {
+      "id": "q009-literal",
+      "split": "dev",
+      "category": "literal",
+      "query": "Presentation rehearsal",
+      "relevant": [
+        "n009"
+      ]
+    },
+    {
+      "id": "q010-meaning",
+      "split": "test",
+      "category": "meaning",
+      "query": "repairing a flat wheel while cycling",
+      "relevant": [
+        "n010"
+      ]
+    },
+    {
+      "id": "q010-literal",
+      "split": "test",
+      "category": "literal",
+      "query": "tyre levers",
+      "relevant": [
+        "n010"
+      ]
+    },
+    {
+      "id": "q011-meaning",
+      "split": "test",
+      "category": "meaning",
+      "query": "a birthday present that will not trigger her migraines",
+      "relevant": [
+        "n011"
+      ]
+    },
+    {
+      "id": "q011-literal",
+      "split": "test",
+      "category": "literal",
+      "query": "ceramic mugs",
+      "relevant": [
+        "n011"
+      ]
+    },
+    {
+      "id": "q012-meaning",
+      "split": "dev",
+      "category": "meaning",
+      "query": "replacing an expiring document for international trips",
+      "relevant": [
+        "n012"
+      ]
+    },
+    {
+      "id": "q012-literal",
+      "split": "dev",
+      "category": "literal",
+      "query": "immigration office",
+      "relevant": [
+        "n012"
+      ]
+    },
+    {
+      "id": "q013-meaning",
+      "split": "test",
+      "category": "meaning",
+      "query": "stopping neck pain while working at a computer",
+      "relevant": [
+        "n013"
+      ]
+    },
+    {
+      "id": "q013-literal",
+      "split": "test",
+      "category": "literal",
+      "query": "lower back",
+      "relevant": [
+        "n013"
+      ]
+    },
+    {
+      "id": "q014-meaning",
+      "split": "test",
+      "category": "meaning",
+      "query": "money set aside if I unexpectedly lose my job",
+      "relevant": [
+        "n014"
+      ]
+    },
+    {
+      "id": "q014-literal",
+      "split": "test",
+      "category": "literal",
+      "query": "essential expenses",
+      "relevant": [
+        "n014"
+      ]
+    },
+    {
+      "id": "q015-meaning",
+      "split": "dev",
+      "category": "meaning",
+      "query": "why my houseplant leaves are turning yellow",
+      "relevant": [
+        "n015"
+      ]
+    },
+    {
+      "id": "q015-literal",
+      "split": "dev",
+      "category": "literal",
+      "query": "overwatering",
+      "relevant": [
+        "n015"
+      ]
+    },
+    {
+      "id": "q016-meaning",
+      "split": "test",
+      "category": "meaning",
+      "query": "making iced caffeine without boiling anything",
+      "relevant": [
+        "n016"
+      ]
+    },
+    {
+      "id": "q016-literal",
+      "split": "test",
+      "category": "literal",
+      "query": "coarse coffee grounds",
+      "relevant": [
+        "n016"
+      ]
+    },
+    {
+      "id": "q017-meaning",
+      "split": "test",
+      "category": "meaning",
+      "query": "getting into my accommodation late at night",
+      "relevant": [
+        "n017"
+      ]
+    },
+    {
+      "id": "q017-literal",
+      "split": "test",
+      "category": "literal",
+      "query": "HJ-48291",
+      "relevant": [
+        "n017"
+      ]
+    },
+    {
+      "id": "q018-meaning",
+      "split": "dev",
+      "category": "meaning",
+      "query": "avoiding information leakage when assessing machine learning",
+      "relevant": [
+        "n018"
+      ]
+    },
+    {
+      "id": "q018-literal",
+      "split": "dev",
+      "category": "literal",
+      "query": "Split the data",
+      "relevant": [
+        "n018"
+      ]
+    },
+    {
+      "id": "q019-meaning",
+      "split": "test",
+      "category": "meaning",
+      "query": "saving my pictures before wiping a handset",
+      "relevant": [
+        "n019"
+      ]
+    },
+    {
+      "id": "q019-literal",
+      "split": "test",
+      "category": "literal",
+      "query": "export contacts",
+      "relevant": [
+        "n019"
+      ]
+    },
+    {
+      "id": "q020-meaning",
+      "split": "test",
+      "category": "meaning",
+      "query": "what to bring when my pet is unwell",
+      "relevant": [
+        "n020"
+      ]
+    },
+    {
+      "id": "q020-literal",
+      "split": "test",
+      "category": "literal",
+      "query": "Milo",
+      "relevant": [
+        "n020"
+      ]
+    },
+    {
+      "id": "q021-meaning",
+      "split": "dev",
+      "category": "meaning",
+      "query": "protecting myself from unfair landlord deductions",
+      "relevant": [
+        "n021"
+      ]
+    },
+    {
+      "id": "q021-literal",
+      "split": "dev",
+      "category": "literal",
+      "query": "signed inventory",
+      "relevant": [
+        "n021"
+      ]
+    },
+    {
+      "id": "q022-meaning",
+      "split": "test",
+      "category": "meaning",
+      "query": "recovering after intense exercise",
+      "relevant": [
+        "n022"
+      ]
+    },
+    {
+      "id": "q022-literal",
+      "split": "test",
+      "category": "literal",
+      "query": "repeat intervals",
+      "relevant": [
+        "n022"
+      ]
+    },
+    {
+      "id": "q023-meaning",
+      "split": "test",
+      "category": "meaning",
+      "query": "documents needed to apply for study funding",
+      "relevant": [
+        "n023"
+      ]
+    },
+    {
+      "id": "q023-literal",
+      "split": "test",
+      "category": "literal",
+      "query": "EDU-7316",
+      "relevant": [
+        "n023"
+      ]
+    },
+    {
+      "id": "q024-meaning",
+      "split": "dev",
+      "category": "meaning",
+      "query": "helping yeast dough expand in a chilly room",
+      "relevant": [
+        "n024"
+      ]
+    },
+    {
+      "id": "q024-literal",
+      "split": "dev",
+      "category": "literal",
+      "query": "Bread proofing",
+      "relevant": [
+        "n024"
+      ]
+    },
+    {
+      "id": "q025-meaning",
+      "split": "test",
+      "category": "meaning",
+      "query": "what to do when my wallet goes missing",
+      "relevant": [
+        "n025"
+      ]
+    },
+    {
+      "id": "q025-literal",
+      "split": "test",
+      "category": "literal",
+      "query": "Never share the PIN",
+      "relevant": [
+        "n025"
+      ]
+    },
+    {
+      "id": "q026-meaning",
+      "split": "test",
+      "category": "meaning",
+      "query": "finding work after accidentally changing repository history",
+      "relevant": [
+        "n026"
+      ]
+    },
+    {
+      "id": "q026-literal",
+      "split": "test",
+      "category": "literal",
+      "query": "git reflog",
+      "relevant": [
+        "n026"
+      ]
+    },
+    {
+      "id": "q027-meaning",
+      "split": "dev",
+      "category": "meaning",
+      "query": "keeping a sweater from becoming too small",
+      "relevant": [
+        "n027"
+      ]
+    },
+    {
+      "id": "q027-literal",
+      "split": "dev",
+      "category": "literal",
+      "query": "Wash wool",
+      "relevant": [
+        "n027"
+      ]
+    },
+    {
+      "id": "q028-meaning",
+      "split": "test",
+      "category": "meaning",
+      "query": "organising a meal for relatives with different food needs",
+      "relevant": [
+        "n028"
+      ]
+    },
+    {
+      "id": "q028-literal",
+      "split": "test",
+      "category": "literal",
+      "query": "dietary restrictions",
+      "relevant": [
+        "n028"
+      ]
+    },
+    {
+      "id": "q029-meaning",
+      "split": "test",
+      "category": "meaning",
+      "query": "checking that the house fire warning works",
+      "relevant": [
+        "n029"
+      ]
+    },
+    {
+      "id": "q029-literal",
+      "split": "test",
+      "category": "literal",
+      "query": "Smoke alarm check",
+      "relevant": [
+        "n029"
+      ]
+    },
+    {
+      "id": "q030-meaning",
+      "split": "dev",
+      "category": "meaning",
+      "query": "where to send my bill for contract work",
+      "relevant": [
+        "n030"
+      ]
+    },
+    {
+      "id": "q030-literal",
+      "split": "dev",
+      "category": "literal",
+      "query": "INV-2026-118",
+      "relevant": [
+        "n030"
+      ]
+    },
+    {
+      "id": "q031-meaning",
+      "split": "test",
+      "category": "meaning",
+      "query": "avoiding missing the next service during a short transfer",
+      "relevant": [
+        "n031"
+      ]
+    },
+    {
+      "id": "q031-literal",
+      "split": "test",
+      "category": "literal",
+      "query": "eight minutes",
+      "relevant": [
+        "n031"
+      ]
+    },
+    {
+      "id": "q032-meaning",
+      "split": "test",
+      "category": "meaning",
+      "query": "preventing cross contamination when cooking for Sam",
+      "relevant": [
+        "n032"
+      ]
+    },
+    {
+      "id": "q032-literal",
+      "split": "test",
+      "category": "literal",
+      "query": "Sam cannot eat peanuts",
+      "relevant": [
+        "n032"
+      ]
+    },
+    {
+      "id": "q033-meaning",
+      "split": "dev",
+      "category": "meaning",
+      "query": "remembering course material for longer",
+      "relevant": [
+        "n033"
+      ]
+    },
+    {
+      "id": "q033-literal",
+      "split": "dev",
+      "category": "literal",
+      "query": "one, three and seven days",
+      "relevant": [
+        "n033"
+      ]
+    },
+    {
+      "id": "q034-meaning",
+      "split": "test",
+      "category": "meaning",
+      "query": "why the notebook computer gets hot on my bed",
+      "relevant": [
+        "n034"
+      ]
+    },
+    {
+      "id": "q034-literal",
+      "split": "test",
+      "category": "literal",
+      "query": "fan intake",
+      "relevant": [
+        "n034"
+      ]
+    },
+    {
+      "id": "q035-meaning",
+      "split": "test",
+      "category": "meaning",
+      "query": "what to pack for learning to move in water",
+      "relevant": [
+        "n035"
+      ]
+    },
+    {
+      "id": "q035-literal",
+      "split": "test",
+      "category": "literal",
+      "query": "changing-room locker",
+      "relevant": [
+        "n035"
+      ]
+    },
+    {
+      "id": "q036-meaning",
+      "split": "dev",
+      "category": "meaning",
+      "query": "paperwork for reporting my income",
+      "relevant": [
+        "n036"
+      ]
+    },
+    {
+      "id": "q036-literal",
+      "split": "dev",
+      "category": "literal",
+      "query": "charity receipts",
+      "relevant": [
+        "n036"
+      ]
+    },
+    {
+      "id": "q037-meaning",
+      "split": "test",
+      "category": "meaning",
+      "query": "keeping cooking blades sharp and free of rust",
+      "relevant": [
+        "n037"
+      ]
+    },
+    {
+      "id": "q037-literal",
+      "split": "test",
+      "category": "literal",
+      "query": "Hone the edge",
+      "relevant": [
+        "n037"
+      ]
+    },
+    {
+      "id": "q038-meaning",
+      "split": "test",
+      "category": "meaning",
+      "query": "making professional connections at an event",
+      "relevant": [
+        "n038"
+      ]
+    },
+    {
+      "id": "q038-literal",
+      "split": "test",
+      "category": "literal",
+      "query": "short introduction",
+      "relevant": [
+        "n038"
+      ]
+    },
+    {
+      "id": "q039-meaning",
+      "split": "dev",
+      "category": "meaning",
+      "query": "maintenance needed before a long road trip",
+      "relevant": [
+        "n039"
+      ]
+    },
+    {
+      "id": "q039-literal",
+      "split": "dev",
+      "category": "literal",
+      "query": "60000 km",
+      "relevant": [
+        "n039"
+      ]
+    },
+    {
+      "id": "q040-meaning",
+      "split": "test",
+      "category": "meaning",
+      "query": "things to inspect before renting a place",
+      "relevant": [
+        "n040"
+      ]
+    },
+    {
+      "id": "q040-literal",
+      "split": "test",
+      "category": "literal",
+      "query": "window seals",
+      "relevant": [
+        "n040"
+      ]
+    },
+    {
+      "id": "q041-meaning",
+      "split": "test",
+      "category": "meaning",
+      "query": "how someone should look after my dog while I am away",
+      "relevant": [
+        "n041"
+      ]
+    },
+    {
+      "id": "q041-literal",
+      "split": "test",
+      "category": "literal",
+      "query": "Pepper",
+      "relevant": [
+        "n041"
+      ]
+    },
+    {
+      "id": "q042-meaning",
+      "split": "dev",
+      "category": "meaning",
+      "query": "moving stored credentials without leaving an exposed copy",
+      "relevant": [
+        "n042"
+      ]
+    },
+    {
+      "id": "q042-literal",
+      "split": "dev",
+      "category": "literal",
+      "query": "unencrypted export",
+      "relevant": [
+        "n042"
+      ]
+    },
+    {
+      "id": "q043-meaning",
+      "split": "test",
+      "category": "meaning",
+      "query": "thawing a prepared meal safely for the next day",
+      "relevant": [
+        "n043"
+      ]
+    },
+    {
+      "id": "q043-literal",
+      "split": "test",
+      "category": "literal",
+      "query": "older portions first",
+      "relevant": [
+        "n043"
+      ]
+    },
+    {
+      "id": "q044-meaning",
+      "split": "test",
+      "category": "meaning",
+      "query": "feeling less frightened while travelling by air",
+      "relevant": [
+        "n044"
+      ]
+    },
+    {
+      "id": "q044-literal",
+      "split": "test",
+      "category": "literal",
+      "query": "Flight anxiety",
+      "relevant": [
+        "n044"
+      ]
+    },
+    {
+      "id": "negative-00",
+      "split": "dev",
+      "category": "no-answer",
+      "query": "launch trajectory for a reusable rocket",
+      "relevant": []
+    },
+    {
+      "id": "negative-01",
+      "split": "dev",
+      "category": "no-answer",
+      "query": "medieval Scandinavian royal succession",
+      "relevant": []
+    },
+    {
+      "id": "negative-02",
+      "split": "dev",
+      "category": "no-answer",
+      "query": "underwater welding certification fees",
+      "relevant": []
+    },
+    {
+      "id": "negative-03",
+      "split": "dev",
+      "category": "no-answer",
+      "query": "synthesising a new antibiotic molecule",
+      "relevant": []
+    },
+    {
+      "id": "negative-04",
+      "split": "dev",
+      "category": "no-answer",
+      "query": "rules for Olympic pole vault scoring",
+      "relevant": []
+    },
+    {
+      "id": "negative-05",
+      "split": "dev",
+      "category": "no-answer",
+      "query": "translating an ancient Sanskrit poem",
+      "relevant": []
+    },
+    {
+      "id": "negative-06",
+      "split": "dev",
+      "category": "no-answer",
+      "query": "the mating dance of a bird of paradise",
+      "relevant": []
+    },
+    {
+      "id": "negative-07",
+      "split": "dev",
+      "category": "no-answer",
+      "query": "choosing uranium isotopes for a reactor",
+      "relevant": []
+    },
+    {
+      "id": "negative-08",
+      "split": "dev",
+      "category": "no-answer",
+      "query": "how to cast a bronze sculpture",
+      "relevant": []
+    },
+    {
+      "id": "negative-09",
+      "split": "dev",
+      "category": "no-answer",
+      "query": "submarine sonar calibration procedure",
+      "relevant": []
+    },
+    {
+      "id": "negative-10",
+      "split": "test",
+      "category": "no-answer",
+      "query": "the orbital period of Neptune",
+      "relevant": []
+    },
+    {
+      "id": "negative-11",
+      "split": "test",
+      "category": "no-answer",
+      "query": "historical population of the Aztec empire",
+      "relevant": []
+    },
+    {
+      "id": "negative-12",
+      "split": "test",
+      "category": "no-answer",
+      "query": "professional curling stone specifications",
+      "relevant": []
+    },
+    {
+      "id": "negative-13",
+      "split": "test",
+      "category": "no-answer",
+      "query": "the proof of Fermat's last theorem",
+      "relevant": []
+    },
+    {
+      "id": "negative-14",
+      "split": "test",
+      "category": "no-answer",
+      "query": "deep sea coral reproductive biology",
+      "relevant": []
+    },
+    {
+      "id": "negative-15",
+      "split": "test",
+      "category": "no-answer",
+      "query": "how to weave a Persian rug",
+      "relevant": []
+    },
+    {
+      "id": "negative-16",
+      "split": "test",
+      "category": "no-answer",
+      "query": "Belgian constitutional law precedents",
+      "relevant": []
+    },
+    {
+      "id": "negative-17",
+      "split": "test",
+      "category": "no-answer",
+      "query": "a catalogue of extinct marsupials",
+      "relevant": []
+    },
+    {
+      "id": "negative-18",
+      "split": "test",
+      "category": "no-answer",
+      "query": "operating an industrial glass furnace",
+      "relevant": []
+    },
+    {
+      "id": "negative-19",
+      "split": "test",
+      "category": "no-answer",
+      "query": "licensing a commercial fishing trawler",
+      "relevant": []
+    },
+    {
+      "id": "negative-20",
+      "split": "test",
+      "category": "no-answer",
+      "query": "the geology of Martian volcanoes",
+      "relevant": []
+    },
+    {
+      "id": "negative-21",
+      "split": "test",
+      "category": "no-answer",
+      "query": "medieval lute tuning notation",
+      "relevant": []
+    },
+    {
+      "id": "negative-22",
+      "split": "test",
+      "category": "no-answer",
+      "query": "the chemistry of photographic darkroom fixer",
+      "relevant": []
+    },
+    {
+      "id": "negative-23",
+      "split": "test",
+      "category": "no-answer",
+      "query": "designing a suspension bridge cable",
+      "relevant": []
+    },
+    {
+      "id": "negative-24",
+      "split": "test",
+      "category": "no-answer",
+      "query": "a biography of an eighteenth century admiral",
+      "relevant": []
+    },
+    {
+      "id": "negative-25",
+      "split": "test",
+      "category": "no-answer",
+      "query": "aerodynamics of supersonic fighter jets",
+      "relevant": []
+    },
+    {
+      "id": "negative-26",
+      "split": "test",
+      "category": "no-answer",
+      "query": "harvesting latex from rubber trees",
+      "relevant": []
+    },
+    {
+      "id": "negative-27",
+      "split": "test",
+      "category": "no-answer",
+      "query": "snow leopard migration routes",
+      "relevant": []
+    },
+    {
+      "id": "negative-28",
+      "split": "test",
+      "category": "no-answer",
+      "query": "equations for quantum entanglement",
+      "relevant": []
+    },
+    {
+      "id": "negative-29",
+      "split": "test",
+      "category": "no-answer",
+      "query": "the history of Byzantine mosaics",
+      "relevant": []
+    }
+  ]
+}

@@ -67,9 +67,11 @@ public partial class DockTab : UserControl
     {
         var tab = (DockTab)d;
         if (e.NewValue is not Note note || tab.TabBorder == null) return;
+        // Stable across edits, theme changes and restarts; never randomize during hover.
+        tab.PaperTilt.Angle = (note.Id.Sum(character => (int)character) % 7 - 3) * 0.35;
         if (e.OldValue is not Note old || old.Color != note.Color)
         {
-            tab.TabBorder.Background = ContinuousSurface.NoteFill(note.Color);
+            tab.TabBorder.Background = ContinuousSurface.NotePaperFill(note.Color);
             var ink = new SolidColorBrush((Color)ColorConverter.ConvertFromString(note.Color.ToForegroundHex()));
             tab.HeaderWord.Foreground = tab.BodyText.Foreground = tab.PeekWord.Foreground = ink;
         }
@@ -94,10 +96,6 @@ public partial class DockTab : UserControl
     private void UpdateSlide(bool animate = true)
     {
         if (Slide == null) return;
-        var foldOnLeft = Edge == DockEdge.Right;
-        PaperFold.HorizontalAlignment = foldOnLeft ? HorizontalAlignment.Left : HorizontalAlignment.Right;
-        PaperFold.Margin = foldOnLeft ? new Thickness(-13, 0, 0, -11) : new Thickness(0, 0, -13, -11);
-        PaperFold.RenderTransform = new ScaleTransform(foldOnLeft ? -1 : 1, 1);
         Margin = PeekOnly ? new Thickness(0) : new Thickness(0, 4, 0, 4);
         var hidden = PeekOnly && !_hovered;
         FullContent.Visibility = PeekWord.Visibility = Visibility.Visible;

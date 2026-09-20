@@ -1,0 +1,11 @@
+{
+  "notes": 1000,
+  "initial_index_ms": 11081.6995,
+  "warm_p95_ms": 31.5971,
+  "cold_cached_ms": 849.6609,
+  "worker_peak_private_mib": 209.81640625,
+  "worker_peak_working_set_mib": 242.92578125,
+  "idle_exit_seconds": 65,
+  "app_local_cpp_runtime_verified": true,
+  "framework": ".NET 10.0.10"
+}

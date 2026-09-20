@@ -19,6 +19,17 @@
             <Setter Property="VirtualizingStackPanel.IsVirtualizing" Value="True"/>
             <Setter Property="VirtualizingStackPanel.VirtualizationMode" Value="Recycling"/>
         </Style>
+        <DataTemplate x:Key="SearchRowTemplate">
+            <Grid Margin="6,10">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="20"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                <Ellipse Fill="{Binding ColorBrush}" Width="9" Height="9" VerticalAlignment="Top" Margin="0,5,0,0"/>
+                <StackPanel Grid.Column="1">
+                    <local:SearchTextBlock ContentText="{Binding PreviewText}" QueryText="{Binding QueryText}" Style="{StaticResource UIText}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                    <local:SearchTextBlock ContentText="{Binding Excerpt}" QueryText="{Binding QueryText}" Style="{StaticResource SecondaryText}" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxHeight="44" Margin="0,5,0,5"/>
+                    <TextBlock Text="{Binding SearchMetaText}" Style="{StaticResource SecondaryText}" FontSize="11"/>
+                </StackPanel>
+            </Grid>
+        </DataTemplate>
     </Window.Resources>
 
     <local:ContinuousSurface Margin="12" CornerRadius="28" Background="{DynamicResource SurfaceBrush}">
@@ -69,16 +80,27 @@
             </Grid>
 
             <!-- Search -->
+            <StackPanel Grid.Row="1" Margin="0,0,0,16">
             <local:SearchBox x:Name="SearchBox"
-                             Grid.Row="1"
                              Placeholder="Search notes"
                              SearchTextChanged="SearchBox_SearchTextChanged"
-                             Margin="0,0,0,26"/>
+                             PreviewKeyDown="SearchBox_PreviewKeyDown"/>
+            <DockPanel Margin="0,10,0,0">
+                <StackPanel Orientation="Horizontal" DockPanel.Dock="Left" Margin="0,0,12,0">
+                    <RadioButton x:Name="SmartMode" Content="Smart" GroupName="SearchMode" Style="{StaticResource NavigationButton}" Click="SearchMode_Click" AutomationProperties.Name="Search notes by meaning"/>
+                    <RadioButton x:Name="KeywordMode" Content="Keywords" GroupName="SearchMode" Style="{StaticResource NavigationButton}" Click="SearchMode_Click" AutomationProperties.Name="Search notes by keywords"/>
+                </StackPanel>
+                <Button x:Name="ApplySearchButton" Content="Show updated results" Visibility="Collapsed" Click="ApplySearch_Click" Style="{StaticResource IconButton}" DockPanel.Dock="Right"/>
+                <Button x:Name="RetrySearchButton" Content="Retry" Visibility="Collapsed" Click="RetrySearch_Click" Style="{StaticResource IconButton}" DockPanel.Dock="Right"/>
+                <TextBlock x:Name="SearchStatus" Style="{StaticResource SecondaryText}" TextWrapping="Wrap" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite"/>
+            </DockPanel>
+            </StackPanel>
 
             <!-- Notes list -->
-            <ScrollViewer Grid.Row="2" Style="{StaticResource ThinScrollViewer}">
+            <ScrollViewer x:Name="BrowseScroll" Grid.Row="2" Style="{StaticResource ThinScrollViewer}">
                 <StackPanel x:Name="NotesPanel"/>
             </ScrollViewer>
+            <ListView x:Name="SearchResults" Grid.Row="2" Visibility="Collapsed" Style="{StaticResource NotesListStyle}" ItemTemplate="{StaticResource SearchRowTemplate}" ScrollViewer.HorizontalScrollBarVisibility="Disabled"/>
         </Grid>
     </Grid>
     </local:ContinuousSurface>

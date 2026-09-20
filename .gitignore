@@ -2,6 +2,8 @@
 bin/
 obj/
 artifacts/
+__pycache__/
+*.pyc
 
 # IDE
 .vs/
@@ -20,6 +22,7 @@ artifacts/
 # NuGet
 packages/
 *.nupkg
+*.onnx
 
 # Test results
 TestResults/

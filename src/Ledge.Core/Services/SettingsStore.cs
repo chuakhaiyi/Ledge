@@ -17,6 +17,9 @@ public sealed class SettingsStore : INotifyPropertyChanged
     public Settings Settings => _settings;
     public string DataPath => _persistence.GetStorePath();
 
+    public bool SmartSearchEnabled { get => _settings.SmartSearchEnabled; set => Set(value); }
+    public bool UseSmartSearch { get => _settings.UseSmartSearch; set => Set(value); }
+
     public DockEdge DockEdge
     {
         get => _settings.DockEdge;

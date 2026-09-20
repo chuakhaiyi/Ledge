@@ -85,6 +85,14 @@
                 </StackPanel>
             </TabItem>
 
+            <TabItem Header="Search">
+                <StackPanel Margin="20,12,0,0">
+                    <CheckBox Content="Enable Smart search" IsChecked="{Binding SmartSearchEnabled, Mode=TwoWay}" Style="{StaticResource SettingsCheckBox}"/>
+                    <TextBlock Text="Find English notes by meaning. All searching stays on this PC; no account or connection is needed. Keyword search is always available." Style="{StaticResource SecondaryText}" TextWrapping="Wrap" Margin="0,12,0,20"/>
+                    <Button Content="Rebuild search index" Style="{StaticResource IconButton}" HorizontalAlignment="Left" Click="RebuildSearch_Click"/>
+                    <TextBlock x:Name="SearchMaintenanceStatus" Style="{StaticResource SecondaryText}" TextWrapping="Wrap" Margin="0,12,0,0"/>
+                </StackPanel>
+            </TabItem>
             <TabItem Header="Advanced">
                 <StackPanel Margin="20,12,0,0">
                     <TextBlock Text="Data location:" Style="{StaticResource UIText}" Margin="0,0,0,8"/>
