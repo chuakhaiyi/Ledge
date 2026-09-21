@@ -8,7 +8,7 @@
     <ApplicationIcon>..\..\assets\icon.ico</ApplicationIcon>
     <OutputType>WinExe</OutputType>
     <StartupObject>Ledge.App.Program</StartupObject>
-    <Version>2.0.0</Version>
+    <Version>2.0.1</Version>
     <!-- WPF publish trimming is rejected by the .NET SDK; keep the self-contained build reliable. -->
     <PublishTrimmed>false</PublishTrimmed>
     <ServerGarbageCollection>false</ServerGarbageCollection>

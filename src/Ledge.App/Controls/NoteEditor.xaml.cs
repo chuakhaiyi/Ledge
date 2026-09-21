@@ -124,7 +124,7 @@ public partial class NoteEditor : UserControl
 
     public void UpdateColorIndicator(string color)
     {
-        NoteSurface.Background = ContinuousSurface.NoteFill(color);
+        NoteSurface.Background = ContinuousSurface.NotePaperFill(color);
         ColorIndicator.Fill = new SolidColorBrush((Color)ColorConverter.ConvertFromString(color.ToHex()));
         var foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString(color.ToForegroundHex()));
         TextBox.Foreground = foreground;

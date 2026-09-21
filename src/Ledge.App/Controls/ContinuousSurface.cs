@@ -103,19 +103,6 @@ public class ContinuousSurface : Border
         return result;
     }
 
-    public static Brush NoteFill(string? color, double highlightExtent = 1)
-    {
-        var basis = (Color)ColorConverter.ConvertFromString(color.ToHex());
-        var highlight = Color.FromRgb((byte)(basis.R + (255 - basis.R) * .22), (byte)(basis.G + (255 - basis.G) * .22), (byte)(basis.B + (255 - basis.B) * .22));
-        var brush = new LinearGradientBrush
-        {
-            StartPoint = new Point(0, 0), EndPoint = new Point(0, 1),
-            GradientStops = new GradientStopCollection { new(highlight, 0), new(basis, highlightExtent), new(basis, 1) }
-        };
-        brush.Freeze();
-        return brush;
-    }
-
     public static Brush NotePaperFill(string? color)
     {
         var brush = new SolidColorBrush((Color)ColorConverter.ConvertFromString(color.ToHex()));

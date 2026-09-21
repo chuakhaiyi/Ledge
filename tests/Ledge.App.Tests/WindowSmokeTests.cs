@@ -243,7 +243,7 @@ public class WindowSmokeTests
                     Assert.Equal(color.ToString(), editor.Note!.Color);
                     dock.UpdateLayout();
                     Assert.All(Descendants<DockTab>(dock).Where(t => t.Note?.Id == note.Id), t => Assert.Equal(color.ToString(), t.Note!.Color));
-                    Assert.Equal((Color)ColorConverter.ConvertFromString(color.ToHex()), ((LinearGradientBrush)((Border)editor.FindName("NoteSurface")).Background).GradientStops.Last().Color);
+                    Assert.Equal((Color)ColorConverter.ConvertFromString(color.ToHex()), ((SolidColorBrush)((Border)editor.FindName("NoteSurface")).Background).Color);
                 }
                 ((Button)editor.FindName("ColorButton")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                 var escape = new KeyEventArgs(Keyboard.PrimaryDevice, PresentationSource.FromVisual(noteWindow), 0, Key.Escape) { RoutedEvent = Keyboard.PreviewKeyDownEvent };

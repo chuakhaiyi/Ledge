@@ -134,7 +134,7 @@ Output: `artifacts/installer/Ledge-Setup.exe` and its SHA256 checksum. The insta
 ```
 Output: `artifacts/installer/Ledge-Portable-win-x64.zip`. Extract the **whole folder**: `Ledge.exe` alone does not include the search model or app-local C++ DLLs. The install-free ZIP uses the usual AppData note store by default.
 
-### Search in 2.0.0
+### Search in 2.0.1
 
 Open All Notes and describe what you remember. **Smart** combines semantic similarity with keyword ranking; **Keywords** searches without loading the model. Results include archived notes, retain their original text, and open the current note with Enter or a double-click. Exact identifiers are prioritized.
 
