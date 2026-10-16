@@ -177,8 +177,10 @@ public sealed class NoteDocumentBox : RichTextBox
             var container = Document.Blocks.OfType<Paragraph>()
                 .SelectMany(paragraph => Leaves(paragraph.Inlines)).OfType<InlineUIContainer>()
                 .FirstOrDefault(inline => ReferenceEquals(inline.Child, image));
-            if (container != null)
-                new TextRange(container.ElementStart, container.ElementEnd).Text = "";
+            if (container == null) return;
+            BeginChange();
+            try { new TextRange(container.ElementStart, container.ElementEnd).Text = ""; }
+            finally { EndChange(); }
         });
         ((MenuItem)menu.Items[^1]).Tag = "Destructive";
         image.ContextMenu = menu;
@@ -209,6 +211,7 @@ public sealed class NoteDocumentBox : RichTextBox
     {
         if (Images == null) throw new InvalidOperationException("Image storage is not ready.");
         var name = Images.Save(source);
+        ApplyTemplate();
         BeginChange();
         try
         {

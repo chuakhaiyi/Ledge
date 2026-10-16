@@ -141,6 +141,25 @@ public class WindowSmokeTests
                 paste.SetData(DataFormats.Bitmap, bitmap);
                 text.RaiseEvent(new DataObjectPastingEventArgs(paste, false, DataFormats.Bitmap));
                 Pump(100);
+                // Deliver store echoes after editing returns, as a queued WPF binding can do.
+                var delayedNote = Note.Create("Before\nAfter");
+                var delayedEditor = new NoteEditor { Note = delayedNote };
+                delayedEditor.ConfigureTypography(settings);
+                var delayedBox = (NoteDocumentBox)delayedEditor.FindName("TextBox");
+                delayedEditor.ContentChanged += (value, parts) => delayedNote = delayedNote with { Text = value, Content = parts };
+                delayedBox.CaretIndex = 7;
+                delayedBox.InsertImage(bitmap);
+                var delayedImage = delayedBox.Document.Blocks.OfType<System.Windows.Documents.Paragraph>().Single().Inlines.OfType<System.Windows.Documents.InlineUIContainer>().Single();
+                delayedEditor.Note = delayedNote;
+                Assert.Same(delayedImage, delayedBox.Document.Blocks.OfType<System.Windows.Documents.Paragraph>().Single().Inlines.OfType<System.Windows.Documents.InlineUIContainer>().Single());
+                ((MenuItem)((Image)delayedImage.Child).ContextMenu.Items[^1]).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+                delayedEditor.Note = delayedNote;
+                Assert.True(delayedBox.Undo());
+                delayedEditor.Note = delayedNote;
+                Assert.Single(delayedBox.ReadContent().Where(p => p.ImageFile != null));
+                Assert.True(delayedBox.Redo());
+                delayedEditor.Note = delayedNote;
+                Assert.DoesNotContain(delayedBox.ReadContent(), p => p.ImageFile != null);
                 var imageNote = store.Notes.Single(n => n.Id == note.Id);
                 var imagePart = Assert.Single(imageNote.Content!.Where(p => p.ImageFile != null));
                 Assert.Equal("Before image\n\nAfter image", imageNote.Text);
@@ -165,7 +184,7 @@ public class WindowSmokeTests
                 Assert.Same(imageControl, Descendants<Image>(text).Single());
                 ((MenuItem)imageControl.ContextMenu.Items[^1]).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
                 Assert.DoesNotContain(text.ReadContent(), p => p.ImageFile != null);
-                text.Undo();
+                Assert.True(text.Undo(), "Image deletion must remain undoable after reopening another window.");
                 Assert.Single(text.ReadContent().Where(p => p.ImageFile != null));
                 Pump(50);
                 var restoredImage = Descendants<Image>(text).Single();
