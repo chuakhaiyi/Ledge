@@ -173,7 +173,11 @@ public sealed class NoteDocumentBox : RichTextBox
         menu.Items.Add(new Separator());
         Add("Delete image", () =>
         {
-            if (image.Parent is InlineUIContainer container)
+            // WPF can host the image through a layout wrapper; its Parent is not a document address.
+            var container = Document.Blocks.OfType<Paragraph>()
+                .SelectMany(paragraph => Leaves(paragraph.Inlines)).OfType<InlineUIContainer>()
+                .FirstOrDefault(inline => ReferenceEquals(inline.Child, image));
+            if (container != null)
                 new TextRange(container.ElementStart, container.ElementEnd).Text = "";
         });
         ((MenuItem)menu.Items[^1]).Tag = "Destructive";

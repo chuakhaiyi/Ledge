@@ -83,7 +83,7 @@ public partial class NoteEditor : UserControl
         if (d is NoteEditor editor && e.NewValue is Note note)
         {
             if (editor.TextBox == null) return;
-            if (!editor._publishingContent && (e.OldValue is not Note prior || prior.Text != note.Text || prior.Content != note.Content)) editor.LoadNote(note);
+            if (!editor._publishingContent && (e.OldValue is not Note prior || prior.Text != note.Text || !(prior.Content ?? [new NotePart(prior.Text)]).SequenceEqual(note.Content ?? [new NotePart(note.Text)]))) editor.LoadNote(note);
             if (e.OldValue is not Note old || old.Color != note.Color)
             {
                 editor.UpdateColorIndicator(note.Color);

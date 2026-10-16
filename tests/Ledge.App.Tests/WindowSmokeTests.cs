@@ -159,6 +159,10 @@ public class WindowSmokeTests
                 Pump(50);
                 Assert.NotNull(Descendants<Image>(Descendants<NoteDocumentBox>(reopened).Single()).Single().Source);
                 reopened.Close();
+                // A deserialized snapshot has a new array even when its content is unchanged.
+                store.Update(savedImageNote with { Content = savedImageNote.Content!.ToArray() });
+                Pump(100);
+                Assert.Same(imageControl, Descendants<Image>(text).Single());
                 ((MenuItem)imageControl.ContextMenu.Items[^1]).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
                 Assert.DoesNotContain(text.ReadContent(), p => p.ImageFile != null);
                 text.Undo();
@@ -378,6 +382,8 @@ public class WindowSmokeTests
                         dock.Collapse();
                         Assert.Equal(origin, new Point(dock.Left, dock.Top));
                         Pump(600);
+                        // WPF completion callbacks may arrive after the nominal animation duration on busy runners.
+                        for (var wait = 0; wait < 20 && !ReferenceEquals(Transform.Identity, root.RenderTransform); wait++) Pump(50);
                         captureTimer.Stop();
                         Assert.True(swapObserved, "Edge never changed at the invisible midpoint.");
                         Assert.Equal(edge, dock.CurrentDockEdge);
