@@ -19,6 +19,7 @@ public sealed class NoteDocumentBox : RichTextBox
 
     public NoteDocumentBox()
     {
+        IsDocumentEnabled = true;
         Document.PagePadding = new Thickness(0);
         Document.Resources.Add(typeof(Paragraph), new Style(typeof(Paragraph))
         { Setters = { new Setter(Block.MarginProperty, new Thickness(0)) } });
@@ -26,14 +27,19 @@ public sealed class NoteDocumentBox : RichTextBox
         {
             foreach (var paragraph in Document.Blocks.OfType<Paragraph>())
                 foreach (var container in Leaves(paragraph.Inlines).OfType<InlineUIContainer>())
-                    if (container.Child is Image image) WireImage(image);
+                    if (container.Tag is NotePart part && container.Child is Grid host)
+                    {
+                        if (host.Children.Count == 0) host.Children.Add(CreateImage(part));
+                        if (host.Children[0] is Image image) WireImage(image);
+                    }
             if (!_loading) ContentEdited?.Invoke();
         };
         SizeChanged += (_, _) =>
         {
             foreach (var paragraph in Document.Blocks.OfType<Paragraph>())
                 foreach (var container in Leaves(paragraph.Inlines).OfType<InlineUIContainer>())
-                    if (container.Child is FrameworkElement element) element.MaxWidth = Math.Max(40, ActualWidth - 12);
+                    if (container.Child is Grid host)
+                        foreach (FrameworkElement element in host.Children) element.MaxWidth = Math.Max(40, ActualWidth - 12);
         };
         DataObject.AddPastingHandler(this, OnPaste);
         AllowDrop = false;
@@ -67,7 +73,7 @@ public sealed class NoteDocumentBox : RichTextBox
             foreach (var inline in Leaves(paragraph.Inlines))
                 if (inline is Run run) AddText(run.Text);
                 else if (inline is LineBreak) AddText("\n");
-                else if (inline is InlineUIContainer { Child: FrameworkElement { Tag: string file } element }) parts.Add(new NotePart(ImageFile: file, Width: double.IsFinite(element.Width) ? element.Width : 240));
+                else if (inline is InlineUIContainer { Tag: NotePart part }) parts.Add(part);
         }
         return parts.ToArray();
     }
@@ -130,11 +136,20 @@ public sealed class NoteDocumentBox : RichTextBox
             var paragraph = new Paragraph { Margin = new Thickness(0) };
             Document.Blocks.Add(paragraph);
             foreach (var part in parts)
-                if (part.ImageFile != null) paragraph.Inlines.Add(new InlineUIContainer(CreateImage(part)));
+                if (part.ImageFile != null) paragraph.Inlines.Add(CreateImageInline(part));
                 else paragraph.Inlines.Add(new Run(part.Text));
         }
         finally { _loading = false; }
         ContentEdited?.Invoke();
+    }
+
+    private InlineUIContainer CreateImageInline(NotePart part, TextPointer? position = null)
+    {
+        // Undo copies inline metadata directly, while newer WPF readers may discard serialized bitmap sources.
+        var host = new Grid { Children = { CreateImage(part) } };
+        var container = position == null ? new InlineUIContainer(host) : new InlineUIContainer(host, position);
+        container.Tag = part;
+        return container;
     }
 
     private FrameworkElement CreateImage(NotePart part)
@@ -176,7 +191,7 @@ public sealed class NoteDocumentBox : RichTextBox
             // WPF can host the image through a layout wrapper; its Parent is not a document address.
             var container = Document.Blocks.OfType<Paragraph>()
                 .SelectMany(paragraph => Leaves(paragraph.Inlines)).OfType<InlineUIContainer>()
-                .FirstOrDefault(inline => ReferenceEquals(inline.Child, image));
+                .FirstOrDefault(inline => inline.Child is Grid host && host.Children.Contains(image));
             if (container == null) return;
             BeginChange();
             try { new TextRange(container.ElementStart, container.ElementEnd).Text = ""; }
@@ -190,6 +205,10 @@ public sealed class NoteDocumentBox : RichTextBox
     {
         var width = Math.Clamp(image.Width * scale, 40, 1200);
         image.Width = width;
+        var container = Document.Blocks.OfType<Paragraph>()
+            .SelectMany(paragraph => Leaves(paragraph.Inlines)).OfType<InlineUIContainer>()
+            .FirstOrDefault(inline => inline.Child is Grid host && host.Children.Contains(image));
+        if (container?.Tag is NotePart part) container.Tag = part with { Width = width };
         ContentEdited?.Invoke();
     }
 
@@ -216,7 +235,7 @@ public sealed class NoteDocumentBox : RichTextBox
         try
         {
             Selection.Text = "";
-            var container = new InlineUIContainer(CreateImage(new NotePart(ImageFile: name)), CaretPosition);
+            var container = CreateImageInline(new NotePart(ImageFile: name), CaretPosition);
             CaretPosition = container.ElementEnd;
         }
         finally { EndChange(); }

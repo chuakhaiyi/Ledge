@@ -28,13 +28,25 @@ public class NoteDocumentBoxTests
                 box.CaretIndex = 7;
                 box.InsertImage(BitmapSource.Create(2, 2, 96, 96, PixelFormats.Bgra32, null, new byte[16], 8));
                 var original = box.ReadContent();
-                var image = (Image)box.Document.Blocks.OfType<Paragraph>().Single().Inlines.OfType<InlineUIContainer>().Single().Child;
+                var image = ((Grid)box.Document.Blocks.OfType<Paragraph>().Single().Inlines.OfType<InlineUIContainer>().Single().Child).Children.OfType<Image>().Single();
+                image.ContextMenu.Resources["MenuSurface"] = new ContinuousSurface();
                 ((MenuItem)image.ContextMenu.Items[^1]).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
                 Assert.DoesNotContain(box.ReadContent(), p => p.ImageFile != null);
                 Assert.True(box.Undo(), "Deletion must create an undo unit. " + string.Join("\n", actions));
                 Assert.True(original.SequenceEqual(box.ReadContent()), string.Join("\n", actions) + "\n" + System.Windows.Markup.XamlWriter.Save(box.Document));
+                var restoredImage = ((Grid)box.Document.Blocks.OfType<Paragraph>().Single().Inlines.OfType<InlineUIContainer>().Single().Child).Children.OfType<Image>().Single();
+                Assert.NotNull(restoredImage.Source);
+                Assert.True(restoredImage.IsEnabled);
                 Assert.True(box.Redo());
                 Assert.DoesNotContain(box.ReadContent(), p => p.ImageFile != null);
+                Assert.True(box.Undo());
+                box.SelectAll();
+                box.SelectedText = "Replacement";
+                Assert.DoesNotContain(box.ReadContent(), p => p.ImageFile != null);
+                Assert.True(box.Undo());
+                Assert.Equal(original, box.ReadContent());
+                Assert.True(box.Redo());
+                Assert.Equal("Replacement", box.Text);
             }
             catch (Exception ex) { failure = ex; }
             finally { if (Directory.Exists(directory)) Directory.Delete(directory, true); }

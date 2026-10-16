@@ -152,7 +152,7 @@ public class WindowSmokeTests
                 var delayedImage = delayedBox.Document.Blocks.OfType<System.Windows.Documents.Paragraph>().Single().Inlines.OfType<System.Windows.Documents.InlineUIContainer>().Single();
                 delayedEditor.Note = delayedNote;
                 Assert.Same(delayedImage, delayedBox.Document.Blocks.OfType<System.Windows.Documents.Paragraph>().Single().Inlines.OfType<System.Windows.Documents.InlineUIContainer>().Single());
-                ((MenuItem)((Image)delayedImage.Child).ContextMenu.Items[^1]).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+                ((MenuItem)((Grid)delayedImage.Child).Children.OfType<Image>().Single().ContextMenu.Items[^1]).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
                 delayedEditor.Note = delayedNote;
                 Assert.True(delayedBox.Undo());
                 delayedEditor.Note = delayedNote;
