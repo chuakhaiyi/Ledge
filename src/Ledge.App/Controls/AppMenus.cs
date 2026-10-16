@@ -2,12 +2,13 @@ namespace Ledge.App.Controls;
 
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using Ledge.App.Services;
 
 internal static class AppMenus
 {
-    public static ContextMenu TextEditing(TextBox target)
+    public static ContextMenu TextEditing(TextBoxBase target)
     {
         var menu = new ContextMenu();
         EnableOverlayDismissal(menu);
@@ -27,19 +28,28 @@ internal static class AppMenus
         return menu;
     }
 
-    private static void AddSpellingItems(ContextMenu menu, TextBox target)
+    private static void AddSpellingItems(ContextMenu menu, TextBoxBase target)
     {
         foreach (var item in menu.Items.OfType<MenuItem>().Where(item => item.Tag as string == "Spelling").ToList())
             menu.Items.Remove(item);
         foreach (var separator in menu.Items.OfType<Separator>().Where(separator => separator.Tag as string == "Spelling").ToList())
             menu.Items.Remove(separator);
 
-        var index = target.CaretIndex;
-        if (index < 0 || index >= target.Text.Length) return;
-        var error = target.GetSpellingError(index);
+        SpellingError? error = null;
+        if (target is TextBox plain)
+        {
+            var index = plain.CaretIndex;
+            if (index < 0 || index >= plain.Text.Length) return;
+            error = plain.GetSpellingError(index);
+            if (error != null) plain.Select(plain.GetSpellingErrorStart(index), plain.GetSpellingErrorLength(index));
+        }
+        else if (target is RichTextBox rich)
+        {
+            error = rich.GetSpellingError(rich.CaretPosition);
+            var range = rich.GetSpellingErrorRange(rich.CaretPosition);
+            if (range != null) rich.Selection.Select(range.Start, range.End);
+        }
         if (error == null) return;
-
-        target.Select(target.GetSpellingErrorStart(index), target.GetSpellingErrorLength(index));
         var suggestions = error.Suggestions.Take(3).ToList();
         var insertAt = 0;
         foreach (var suggestion in suggestions)
@@ -55,8 +65,15 @@ internal static class AppMenus
         menu.Items.Insert(insertAt, new Separator { Tag = "Spelling" });
     }
 
-    private static void SelectSpellingWord(TextBox target, Point point)
+    private static void SelectSpellingWord(TextBoxBase control, Point point)
     {
+        if (control is RichTextBox rich)
+        {
+            var position = rich.GetPositionFromPoint(point, true);
+            if (position != null) rich.CaretPosition = position;
+            return;
+        }
+        if (control is not TextBox target) return;
         var index = target.GetCharacterIndexFromPoint(point, true);
         if (index >= 0 && index < target.Text.Length)
         {

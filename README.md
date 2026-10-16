@@ -45,6 +45,14 @@
 
 ---
 
+## Images and editing
+
+Paste a screenshot with **Ctrl+V**, or use **Insert image** in the note toolbar for a PNG/JPEG. Images sit inline with text and fit the note width. Right-click an image to make it smaller/larger, open its original size, or delete it. Double-click also opens the full-size view. Image deletion supports Undo.
+
+Appearance settings control the note font and size. Lists starting with `-`, `*`, `•`, or a number continue on Enter; Tab/Shift+Tab adjust indentation and Enter on an empty list item ends the list.
+
+Images are copied into the `images` folder beside `store.json`; keep that folder when backing up or moving your notes. The store saves ordered text/image references alongside plain text, so old text notes remain readable. Search and text exports use text only (no OCR). PNG/JPEG imports are limited to 25 MB and 40 megapixels. Image files are retained after removal to protect undo and backups; automatic orphan cleanup is not included yet. Older Ledge releases do not preserve image attachments when editing a note.
+
 ## Quick Start
 
 1. **Download and run** `Ledge-Setup.exe` from [Releases](https://github.com/chuakhaiyi/Ledge/releases/latest).

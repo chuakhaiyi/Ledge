@@ -135,7 +135,7 @@
     </Style>
 
     <!-- TextBox Style -->
-    <Style x:Key="NoteTextBox" TargetType="TextBox">
+    <Style x:Key="NoteTextBox" TargetType="RichTextBox">
         <Setter Property="FontFamily" Value="{StaticResource UIFont}"/>
         <Setter Property="FontSize" Value="15"/>
         <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
@@ -149,7 +149,7 @@
         <Setter Property="CaretBrush" Value="{DynamicResource PrimaryTextBrush}"/>
         <Setter Property="Template">
             <Setter.Value>
-                <ControlTemplate TargetType="TextBox">
+                <ControlTemplate TargetType="RichTextBox">
                     <ScrollViewer x:Name="PART_ContentHost"
                                   Background="{TemplateBinding Background}"
                                   Padding="{TemplateBinding Padding}">

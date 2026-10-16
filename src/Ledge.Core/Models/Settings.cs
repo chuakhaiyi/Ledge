@@ -107,6 +107,8 @@ public record Settings
     // DeviceName is stable across reconnects; an unavailable display falls back at runtime.
     public string? DockMonitorId { get; set; }
     public AppTheme Theme { get; set; } = AppTheme.System;
+    public string NoteFontFamily { get; set; } = "Segoe UI Variable Text, Segoe UI";
+    public double NoteFontSize { get; set; } = 15;
     public bool StartWithWindows { get; set; } = false;
     public bool PortableMode { get; set; } = false;
     public bool ShowDockOnHover { get; set; } = true;

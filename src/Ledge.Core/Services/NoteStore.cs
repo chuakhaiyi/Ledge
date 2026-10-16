@@ -129,7 +129,8 @@ public sealed class NoteStore : INotifyPropertyChanged, IDisposable
     public void Unpin(Note note) => Update(note with { Pinned = false });
     public void SetColor(Note note, string color)
         => Update(note with { Color = NoteColorExtensions.IsPresetName(color) ? color : nameof(NoteColor.Moss) });
-    public void SetText(Note note, string text) => Update(note with { Text = text });
+    public void SetText(Note note, string text) => Update(note with { Text = text, Content = null });
+    public void SetContent(Note note, string text, NotePart[] content) => Update(note with { Text = text, Content = content });
     public void SetPosition(Note note, NotePosition position) => Update(note with { Position = position });
 
     public void Move(int oldIndex, int newIndex)

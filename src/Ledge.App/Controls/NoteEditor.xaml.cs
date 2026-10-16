@@ -6,6 +6,8 @@ using System.Windows.Input;
 using System.Windows.Media;
 using Ledge.Core.Models;
 using Ledge.App.Services;
+using Ledge.Core.Services;
+using System.Windows.Data;
 
 public partial class NoteEditor : UserControl
 {
@@ -19,7 +21,8 @@ public partial class NoteEditor : UserControl
         set => SetValue(NoteProperty, value);
     }
 
-    public event Action<string>? TextChanged;
+    public event Action<string, NotePart[]>? ContentChanged;
+    private bool _loadingContent, _publishingContent;
     public event Action<string>? ColorChanged;
     public event Action? DeleteRequested;
     public event Action? PinToggled;
@@ -33,7 +36,9 @@ public partial class NoteEditor : UserControl
         _colorChips = NoteColorExtensions.Presets.Select(choice => new ColorChip(choice.Name)).ToArray();
 
         InitializeComponent();
+        TextBox.ContentEdited += OnContentEdited;
         TextBox.ContextMenu = AppMenus.TextEditing(TextBox);
+        TextBox.PreviewKeyDown += OnListKeyDown;
         Loaded += OnLoaded;
         PreviewKeyDown += (_, e) =>
         {
@@ -49,12 +54,36 @@ public partial class NoteEditor : UserControl
         TextBox.CaretIndex = TextBox.Text.Length;
     }
 
+    public void ConfigureTypography(SettingsStore settings)
+    {
+        TextBox.Images = new NoteImages(System.IO.Path.GetDirectoryName(settings.DataPath)!);
+        if (Note != null) LoadNote(Note);
+        TextBox.SetBinding(Control.FontFamilyProperty, new Binding(nameof(SettingsStore.NoteFontFamily)) { Source = settings, Mode = BindingMode.OneWay });
+        TextBox.SetBinding(Control.FontSizeProperty, new Binding(nameof(SettingsStore.NoteFontSize)) { Source = settings, Mode = BindingMode.OneWay });
+    }
+
+    private void OnListKeyDown(object sender, KeyEventArgs e)
+    {
+        if (TextBox.SelectionLength != 0 || (Keyboard.Modifiers & (ModifierKeys.Control | ModifierKeys.Alt | ModifierKeys.Windows)) != 0) return;
+        var edit = ListEditing.Edit(TextBox.Text, TextBox.CaretIndex, e.Key.ToString(), Keyboard.Modifiers.HasFlag(ModifierKeys.Shift));
+        if (edit is not { } change) return;
+        TextBox.BeginChange();
+        try
+        {
+            TextBox.Select(change.Start, change.Length);
+            TextBox.SelectedText = change.Text;
+            TextBox.Select(change.Caret, 0);
+        }
+        finally { TextBox.EndChange(); }
+        e.Handled = true;
+    }
+
     private static void OnNoteChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         if (d is NoteEditor editor && e.NewValue is Note note)
         {
             if (editor.TextBox == null) return;
-            if (editor.TextBox.Text != note.Text) editor.TextBox.Text = note.Text;
+            if (!editor._publishingContent && (e.OldValue is not Note prior || prior.Text != note.Text || prior.Content != note.Content)) editor.LoadNote(note);
             if (e.OldValue is not Note old || old.Color != note.Color)
             {
                 editor.UpdateColorIndicator(note.Color);
@@ -64,12 +93,28 @@ public partial class NoteEditor : UserControl
         }
     }
 
-    private void TextBox_TextChanged(object sender, TextChangedEventArgs e)
+    private void LoadNote(Note note)
     {
-        if (Note != null)
-        {
-            if (Note.Text != TextBox.Text) TextChanged?.Invoke(TextBox.Text);
-        }
+        _loadingContent = true;
+        try { TextBox.LoadContent(note.Content ?? [new NotePart(note.Text)]); }
+        finally { _loadingContent = false; }
+    }
+
+    private void OnContentEdited()
+    {
+        if (_loadingContent || Note == null) return;
+        var parts = TextBox.ReadContent();
+        _publishingContent = true;
+        try { ContentChanged?.Invoke(string.Concat(parts.Select(p => p.ImageFile == null ? p.Text : "\n")), parts); }
+        finally { _publishingContent = false; }
+    }
+
+    private void InsertImage_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new Microsoft.Win32.OpenFileDialog { Filter = "Images (*.png;*.jpg;*.jpeg)|*.png;*.jpg;*.jpeg", Multiselect = false };
+        if (dialog.ShowDialog(Window.GetWindow(this)) != true) return;
+        try { TextBox.InsertImageFile(dialog.FileName); }
+        catch (Exception ex) { MessageBox.Show(Window.GetWindow(this), ex.Message, "Unable to insert image"); }
     }
 
     private void ColorButton_Click(object sender, RoutedEventArgs e)

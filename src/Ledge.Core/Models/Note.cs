@@ -8,10 +8,13 @@ public record NotePosition(double X, double Y, double Width, double Height)
     public static NotePosition Empty => new(0, 0, 0, 0);
 }
 
+public sealed record NotePart(string Text = "", string? ImageFile = null, double Width = 240);
+
 public record Note
 {
     public required string Id { get; init; }
     public string Text { get; set; } = string.Empty;
+    public NotePart[]? Content { get; init; }
     // Named presets are persisted as strings for compatibility with legacy stores.
     [JsonConverter(typeof(NoteColorValueConverter))]
     public string Color { get; set; } = nameof(NoteColor.Moss);
@@ -21,7 +24,7 @@ public record Note
     public DateTime ModifiedAt { get; set; } = DateTime.UtcNow;
     public NotePosition? Position { get; set; }
 
-    public Note WithText(string text) => this with { Text = text, ModifiedAt = DateTime.UtcNow };
+    public Note WithText(string text) => this with { Text = text, Content = null, ModifiedAt = DateTime.UtcNow };
     public Note WithColor(string color) => this with { Color = color, ModifiedAt = DateTime.UtcNow };
     public Note WithPinned(bool pinned) => this with { Pinned = pinned, ModifiedAt = DateTime.UtcNow };
     public Note WithArchived(bool archived) => this with { Archived = archived, ModifiedAt = DateTime.UtcNow };

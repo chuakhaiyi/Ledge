@@ -16,6 +16,8 @@ public sealed class SettingsStore : INotifyPropertyChanged
 
     public Settings Settings => _settings;
     public string DataPath => _persistence.GetStorePath();
+    public string NoteFontFamily { get => string.IsNullOrWhiteSpace(_settings.NoteFontFamily) ? Settings.Default.NoteFontFamily : _settings.NoteFontFamily; set => Set(string.IsNullOrWhiteSpace(value) ? Settings.Default.NoteFontFamily : value); }
+    public double NoteFontSize { get => double.IsFinite(_settings.NoteFontSize) ? Math.Clamp(_settings.NoteFontSize, 10, 32) : 15; set => Set(double.IsFinite(value) ? Math.Clamp(value, 10, 32) : 15); }
 
     public bool SmartSearchEnabled { get => _settings.SmartSearchEnabled; set => Set(value); }
     public bool UseSmartSearch { get => _settings.UseSmartSearch; set => Set(value); }

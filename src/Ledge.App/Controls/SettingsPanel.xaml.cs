@@ -18,6 +18,9 @@ public partial class SettingsPanel : UserControl
     {
         _settingsStore = settingsStore;
         InitializeComponent();
+        NoteFontComboBox.ItemsSource = System.Windows.Media.Fonts.SystemFontFamilies.Select(f => f.Source)
+            .Append(Settings.Default.NoteFontFamily).Append(_settingsStore.NoteFontFamily)
+            .Distinct().OrderBy(name => name).ToArray();
         DataContext = _settingsStore;
     }
 
@@ -64,6 +67,8 @@ public partial class SettingsPanel : UserControl
             _settingsStore.DockEdge = DockEdge.Right;
             _settingsStore.DockMonitorId = null;
             _settingsStore.Theme = AppTheme.System;
+            _settingsStore.NoteFontFamily = Settings.Default.NoteFontFamily;
+            _settingsStore.NoteFontSize = Settings.Default.NoteFontSize;
             _settingsStore.ShowDockOnHover = true;
             _settingsStore.SmartSearchEnabled = true;
             _settingsStore.UseSmartSearch = true;

@@ -69,6 +69,16 @@
                                   Style="{StaticResource SettingsComboBox}"/>
                     </StackPanel>
 
+                    <TextBlock Text="Note font" Style="{StaticResource UIText}" Margin="0,12,0,6"/>
+                    <ComboBox x:Name="NoteFontComboBox" SelectedItem="{Binding NoteFontFamily, Mode=TwoWay}"
+                              HorizontalAlignment="Left" Width="250" Style="{StaticResource SettingsComboBox}"/>
+                    <TextBlock Text="Note text size" Style="{StaticResource UIText}" Margin="0,12,0,6"/>
+                    <Slider Minimum="10" Maximum="32" TickFrequency="1" IsSnapToTickEnabled="True"
+                            Value="{Binding NoteFontSize, Mode=TwoWay}" Width="240" HorizontalAlignment="Left"
+                            AutomationProperties.Name="Note text size"/>
+                    <TextBlock Text="{Binding NoteFontSize, StringFormat={}{0:0} px}" Style="{StaticResource SecondaryText}"/>
+                    <TextBlock Text="Lists: start with - , * , • or 1. followed by a space. Enter continues; Enter on an empty item ends the list. Tab / Shift+Tab changes indentation."
+                               Style="{StaticResource SecondaryText}" TextWrapping="Wrap" MaxWidth="340" HorizontalAlignment="Left" Margin="0,12,0,0"/>
                     <CheckBox Content="Show dock only on hover"
                               IsChecked="{Binding ShowDockOnHover, Mode=TwoWay}"
                               Style="{StaticResource SettingsCheckBox}"

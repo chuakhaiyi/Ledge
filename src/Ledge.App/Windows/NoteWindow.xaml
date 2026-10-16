@@ -17,7 +17,7 @@
     <Grid.RenderTransform><TransformGroup><ScaleTransform x:Name="NoteScale"/><TranslateTransform x:Name="NoteSlide"/></TransformGroup></Grid.RenderTransform>
     <local:NoteEditor x:Name="Editor"
                       Note="{Binding Note, RelativeSource={RelativeSource AncestorType=Window}}"
-                      TextChanged="Editor_TextChanged"
+                      ContentChanged="Editor_ContentChanged"
                       ColorChanged="Editor_ColorChanged"
                       DeleteRequested="Editor_DeleteRequested"
                       PinToggled="Editor_PinToggled"

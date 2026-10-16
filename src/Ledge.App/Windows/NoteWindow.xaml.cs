@@ -40,6 +40,7 @@ public partial class NoteWindow : Window
         _settingsStore = settingsStore;
         Note = note;
         InitializeComponent();
+        Editor.ConfigureTypography(settingsStore);
         NoteRoot.ContextMenu = Ledge.App.Controls.AppMenus.NoteActions(Editor_DeleteRequested);
         _noteStore.PropertyChanged += OnNotesChanged;
 
@@ -81,9 +82,9 @@ public partial class NoteWindow : Window
         if (current != null) Note = current;
     }
 
-    private void Editor_TextChanged(string text)
+    private void Editor_ContentChanged(string text, NotePart[] content)
     {
-        if (Note != null) _noteStore.SetText(Note, text);
+        if (Note != null) _noteStore.SetContent(Note, text, content);
     }
 
     private void Window_Loaded(object sender, RoutedEventArgs e)
@@ -151,7 +152,7 @@ public partial class NoteWindow : Window
         while (element != null)
         {
             if (element is System.Windows.Controls.Primitives.ButtonBase ||
-                element is System.Windows.Controls.TextBox ||
+                element is System.Windows.Controls.Primitives.TextBoxBase ||
                 element is System.Windows.Controls.ComboBox ||
                 element is System.Windows.Controls.ContextMenu)
             {

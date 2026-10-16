@@ -39,6 +39,9 @@
 
                     <!-- Action buttons -->
                     <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button Style="{StaticResource IconButton}" Click="InsertImage_Click" ToolTip="Insert image" AutomationProperties.Name="Insert image">
+                            <Path Data="M0,0 L14,0 L14,12 L0,12 Z M1,10 L5,5 L8,8 L10,6 L13,10" Stroke="{DynamicResource SecondaryTextBrush}" StrokeThickness="1.2" Width="14" Height="12"/>
+                        </Button>
                         <!-- Pin button -->
                         <Button x:Name="PinButton"
                                 Style="{StaticResource IconButton}"
@@ -101,11 +104,9 @@
             </Popup>
             <!-- Editor -->
             <Border x:Name="NoteSurface" Grid.Row="1">
-            <TextBox x:Name="TextBox"
+            <local:NoteDocumentBox x:Name="TextBox"
                      Style="{StaticResource NoteTextBox}"
-                     TextChanged="TextBox_TextChanged"
                      Margin="22,20,22,20"
-                     TextWrapping="Wrap"
                      AcceptsReturn="True"
                      SpellCheck.IsEnabled="True"
                      FontFamily="{StaticResource UIFont}"
