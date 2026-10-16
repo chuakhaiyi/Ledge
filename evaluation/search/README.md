@@ -34,7 +34,7 @@ The initial development run indexed 1,000 short notes in about 11 seconds, had 3
 
 `parent-memory.json` records a separate five-minute idle experiment after five note windows were opened/closed and all three dock edges were used. WPF test-host private memory changed from 162.18 MiB to 160.68 MiB (−1.50 MiB), without forced GC. This is a warmed keyword baseline in a test host, **not** the installed tray app's absolute memory usage. Working-set reduction alone is not evidence of freed allocations; the private-memory delta and child exit are reported separately.
 
-128 fixtures compare Python token IDs and normalized embedding outputs against C# (cosine agreement at least 0.999). The slightly wider tolerance covers harmless CPU-kernel floating-point variation between the export and ONNX Runtime while still requiring effectively identical embeddings. They caught two actual integration differences: punctuation such as underscores, and control whitespace. The release tokenizer explicitly handles both. ONNX includes CLS pooling and L2 normalization, and telemetry events are disabled. The bundled model is about 32.3 MiB.
+128 frozen fixtures check Python token IDs against C#. For embedding parity, `reference.py` runs those frozen IDs through the exact packaged ONNX artifact in Python, records its SHA256, and C# requires cosine agreement of at least 0.999. A different model hash, fixture count/order, non-finite result, or tokenizer mismatch fails the check. This avoids comparing a fresh export with vectors from an earlier export; the retrieval dataset and quality gates remain frozen. The fixtures caught punctuation and control-whitespace differences in the tokenizer. ONNX includes CLS pooling and L2 normalization, and telemetry events are disabled. The bundled model is about 32.3 MiB.
 
 Lifecycle checks cover changed notes, deleted notes, undo, cache reuse, corrupt-cache rebuild, long-note tail retrieval, worker crash recovery, missing-model fallback and idle exit. WPF checks cover archived results, rapid query replacement, immediate deletion removal, undo, disabling Smart, and light/dark rendering. Existing core and window smoke tests are retained.
 
@@ -49,6 +49,7 @@ artifacts/search-env/Scripts/python evaluation/search/evaluate.py
 # Prepare only the frozen release choice, without retuning.
 build/prepare-search.ps1 -Python artifacts/search-env/Scripts/python.exe
 build/publish.ps1
+artifacts/search-env/Scripts/python evaluation/search/reference.py artifacts/app/models/search evaluation/search/embedding-reference.json
 dotnet run --project evaluation/SearchChecks -c Release -- artifacts/app/models/search evaluation/search artifacts/app/Ledge.exe
 python evaluation/search/report.py
 

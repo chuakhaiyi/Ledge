@@ -8,18 +8,24 @@ try
 if (args.Length < 2) throw new ArgumentException("Usage: SearchChecks <model folder> <evaluation/search folder> [app exe]");
 using var model = new EmbeddingModel(Path.GetFullPath(args[0]));
 using var golden = JsonDocument.Parse(File.ReadAllText(Path.Combine(args[1], "tokenizer-golden.json")));
+using var reference = JsonDocument.Parse(File.ReadAllText(Path.Combine(args[1], "embedding-reference.json")));
+using var manifest = JsonDocument.Parse(File.ReadAllText(Path.Combine(args[0], "manifest.json")));
+if (!string.Equals(reference.RootElement.GetProperty("model_sha256").GetString(), manifest.RootElement.GetProperty("sha256").GetProperty("model.onnx").GetString(), StringComparison.OrdinalIgnoreCase))
+    throw new Exception("Embedding reference is for a different model; regenerate it with evaluation/search/reference.py");
+var vectors = reference.RootElement.GetProperty("fixtures");
+if (vectors.GetArrayLength() != golden.RootElement.GetArrayLength()) throw new Exception("Embedding reference fixture count mismatch");
 var fixtures = 0;
 foreach (var item in golden.RootElement.EnumerateArray())
 {
     var text = item.GetProperty("text").GetString()!;
     var ids = item.GetProperty("ids").EnumerateArray().Select(v => v.GetInt32()).ToArray();
     if (!model.Encode(text).SequenceEqual(ids)) throw new Exception($"Tokenizer parity failed at fixture {fixtures}: {text}; expected {string.Join(',', ids)}; actual {string.Join(',', model.Encode(text))}");
-    var expected = item.GetProperty("vector").EnumerateArray().Select(v => v.GetSingle()).ToArray();
+    if (vectors[fixtures].GetProperty("text").GetString() != text) throw new Exception("Embedding reference fixture order mismatch");
+    var expected = vectors[fixtures].GetProperty("vector").EnumerateArray().Select(v => v.GetSingle()).ToArray();
     var actual = model.Embed(text);
     var cosine = SemanticIndex.Dot(expected, actual) / Math.Sqrt(SemanticIndex.Dot(expected, expected) * SemanticIndex.Dot(actual, actual));
-    // ONNX Runtime CPU kernels can differ slightly from the Python export backend
-    // across runner CPUs; this still requires effectively identical embeddings.
-    if (cosine < .999) throw new Exception($"Embedding parity failed at fixture {fixtures}: {cosine}");
+    // Compare both language integrations against the same artifact, not an earlier model export.
+    if (!double.IsFinite(cosine) || cosine < .999) throw new Exception($"Embedding parity failed at fixture {fixtures}: {cosine}");
     fixtures++;
 }
 Console.WriteLine($"PASS: {fixtures} tokenizer and embedding parity fixtures");

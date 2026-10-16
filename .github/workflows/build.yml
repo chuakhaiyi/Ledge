@@ -51,6 +51,8 @@ jobs:
 
       - name: Verify packaged inference and lifecycle
         run: |
+          python evaluation/search/reference.py artifacts/app/models/search evaluation/search/embedding-reference.json
+          if ($LASTEXITCODE -ne 0) { throw 'Python embedding reference failed' }
           dotnet run --project evaluation/SearchChecks -c Release -- artifacts/app/models/search evaluation/search artifacts/app/Ledge.exe
           if ($LASTEXITCODE -ne 0) { throw 'Packaged search checks failed' }
           python evaluation/search/report.py
