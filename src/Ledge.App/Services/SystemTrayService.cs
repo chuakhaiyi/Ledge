@@ -1,6 +1,7 @@
 namespace Ledge.App.Services;
 
 using System.Drawing;
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -16,10 +17,14 @@ public sealed class SystemTrayService : IDisposable
     private readonly Icon _icon;
     private WindowManager? _windowManager;
     private ContextMenu? _contextMenu;
+    private readonly User32.HookProc _mouseHookCallback;
+    private nint _mouseHook;
+    private nint _menuHandle;
     private bool _disposed;
 
     public SystemTrayService()
     {
+        _mouseHookCallback = OnGlobalMouse;
         using var stream = Application.GetResourceStream(new Uri("pack://application:,,,/Ledge.App;component/assets/icon.ico"))!.Stream;
         _icon = new Icon(stream);
         _notifyIcon = new TaskbarIcon { ToolTipText = "Ledge — Sticky Notes", Icon = _icon };
@@ -38,6 +43,7 @@ public sealed class SystemTrayService : IDisposable
     {
         if (_windowManager == null) return;
         if (_contextMenu?.IsOpen == true) return;
+        ReleaseMouseHook();
         // Assigning TaskbarIcon.ContextMenu makes its native callback reposition
         // the popup again at the hidden tray window. Own the WPF popup instead.
         var menu = new ContextMenu { Placement = PlacementMode.MousePoint, StaysOpen = false };
@@ -56,29 +62,37 @@ public sealed class SystemTrayService : IDisposable
         Add("Settings", _windowManager.ShowSettings);
         menu.Items.Add(new Separator());
         Add("Exit Ledge", () => Application.Current.Shutdown());
-        HwndSource? menuSource = null;
-        nint OnMenuMessage(nint hwnd, int message, nint wParam, nint lParam, ref bool handled)
+        var foregroundAtOpen = User32.GetForegroundWindow();
+        var focusWatch = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(100) };
+        focusWatch.Tick += (_, _) =>
         {
-            // A tray popup has no active owner to dismiss it when another application gains focus.
-            if ((message == 0x0006 && (wParam.ToInt64() & 0xffff) == 0) ||
-                (message == 0x001C && wParam == 0))
+            var foreground = User32.GetForegroundWindow();
+            if (menu.IsOpen && foreground != foregroundAtOpen && foreground != _menuHandle)
                 menu.IsOpen = false;
-            return 0;
-        }
-        menu.Opened += (_, _) =>
+        };
+        // Opened can run before the popup has an HWND; Loaded guarantees its visual is attached.
+        menu.Loaded += (_, _) =>
         {
-            menuSource = PresentationSource.FromVisual(menu) as HwndSource;
+            if (!ReferenceEquals(_contextMenu, menu) || !menu.IsOpen) return;
+            var menuSource = PresentationSource.FromVisual(menu) as HwndSource;
             if (menuSource == null) return;
-            menuSource.AddHook(OnMenuMessage);
-            User32.SetForegroundWindow(menuSource.Handle);
+            _menuHandle = menuSource.Handle;
+            // Shell/desktop clicks can bypass WPF capture without changing foreground focus.
+            _mouseHook = User32.SetWindowsHookEx(14 /* WH_MOUSE_LL */, _mouseHookCallback, User32.GetModuleHandle(null), 0);
+            if (_mouseHook == 0)
+                System.Diagnostics.Trace.TraceError("Tray outside-click hook failed: {0}", Marshal.GetLastWin32Error());
+            focusWatch.Start();
             menu.Focus();
             Keyboard.Focus(menu);
         };
         menu.Closed += (_, _) =>
         {
-            menuSource?.RemoveHook(OnMenuMessage);
-            menuSource = null;
-            if (ReferenceEquals(_contextMenu, menu)) _contextMenu = null;
+            focusWatch.Stop();
+            if (ReferenceEquals(_contextMenu, menu))
+            {
+                ReleaseMouseHook();
+                _contextMenu = null;
+            }
         };
         menu.AddHandler(Mouse.PreviewMouseDownOutsideCapturedElementEvent,
             new MouseButtonEventHandler((_, _) => menu.IsOpen = false));
@@ -89,6 +103,36 @@ public sealed class SystemTrayService : IDisposable
             e.Handled = true;
         };
         menu.IsOpen = true;
+    }
+
+    private nint OnGlobalMouse(int code, nint wParam, nint lParam)
+    {
+        if (code >= 0 && (wParam == User32.WM_LBUTTONDOWN || wParam == User32.WM_RBUTTONDOWN ||
+            wParam == 0x0207 /* middle down */ || wParam == 0x020B /* X button down */))
+        {
+            try
+            {
+                // MSLLHOOKSTRUCT starts with a POINT in physical screen pixels, as does GetWindowRect.
+                DismissOnOutsideClick(Marshal.PtrToStructure<User32.POINT>(lParam));
+            }
+            catch (Exception exception) { System.Diagnostics.Trace.TraceError("Tray dismissal failed: {0}", exception); }
+        }
+        return User32.CallNextHookEx(0, code, wParam, lParam);
+    }
+
+    private void DismissOnOutsideClick(User32.POINT point)
+    {
+        var menu = _contextMenu;
+        if (menu?.IsOpen == true && User32.GetWindowRect(_menuHandle, out var bounds) &&
+            (point.X < bounds.Left || point.X >= bounds.Right || point.Y < bounds.Top || point.Y >= bounds.Bottom))
+            menu.Dispatcher.BeginInvoke(DispatcherPriority.Input, new Action(() => menu.IsOpen = false));
+    }
+
+    private void ReleaseMouseHook()
+    {
+        if (_mouseHook != 0) User32.UnhookWindowsHookEx(_mouseHook);
+        _mouseHook = 0;
+        _menuHandle = 0;
     }
 
     private static void DeferTrayAction(Action action)
@@ -108,6 +152,7 @@ public sealed class SystemTrayService : IDisposable
         if (_disposed) return;
         _disposed = true;
         if (_contextMenu != null) _contextMenu.IsOpen = false;
+        ReleaseMouseHook();
         _notifyIcon.Dispose();
         _icon.Dispose();
     }

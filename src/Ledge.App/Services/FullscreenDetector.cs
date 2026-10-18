@@ -1,15 +1,16 @@
 namespace Ledge.App.Services;
 
 using System.Windows.Threading;
-using System.Runtime.InteropServices;
 using System.Text;
 using Ledge.Native.Interop;
+using Ledge.Core.Services;
 
 public sealed class FullscreenDetector : IDisposable
 {
     private readonly DispatcherTimer _timer;
     private WindowManager? _windowManager;
-    private nint _lastForeground = nint.Zero;
+    private SettingsStore? _settingsStore;
+    private bool? _dockSuppressed;
 
     public FullscreenDetector()
     {
@@ -17,9 +18,11 @@ public sealed class FullscreenDetector : IDisposable
         _timer.Tick += CheckFullscreen;
     }
 
-    public void Initialize(WindowManager windowManager)
+    public void Initialize(WindowManager windowManager, SettingsStore settingsStore)
     {
         _windowManager = windowManager;
+        _settingsStore = settingsStore;
+        _dockSuppressed = null;
         _timer.Start();
     }
 
@@ -28,10 +31,11 @@ public sealed class FullscreenDetector : IDisposable
         if (_windowManager == null) return;
 
         var foreground = User32.GetForegroundWindow();
-        if (foreground == _lastForeground) return;
-        _lastForeground = foreground;
-
-        if (IsFullscreen(foreground))
+        // Recheck the same HWND: its size, monitor, or the dock's monitor can change.
+        var suppressDock = IsFullscreen(foreground);
+        if (_dockSuppressed == suppressDock) return;
+        _dockSuppressed = suppressDock;
+        if (suppressDock)
         {
             _windowManager.HideDock();
         }
@@ -45,20 +49,22 @@ public sealed class FullscreenDetector : IDisposable
     {
         if (hwnd == nint.Zero) return false;
         if (IsDesktopShell(hwnd)) return false;
+        if (_settingsStore == null) return false;
 
-        User32.GetWindowRect(hwnd, out var rect);
-        var monitor = User32.MonitorFromWindow(hwnd, User32.MONITOR_DEFAULTTONEAREST);
-
-        var info = new User32.MONITORINFO { cbSize = Marshal.SizeOf<User32.MONITORINFO>() };
-        if (!User32.GetMonitorInfo(monitor, ref info)) return false;
+        if (!User32.GetWindowRect(hwnd, out var rect)) return false;
+        var dockMonitor = MonitorCatalog.Resolve(_settingsStore.DockMonitorId);
+        var screen = System.Windows.Forms.Screen.AllScreens.FirstOrDefault(s => string.Equals(s.DeviceName, dockMonitor.Id, StringComparison.OrdinalIgnoreCase))
+            ?? System.Windows.Forms.Screen.PrimaryScreen;
+        if (screen == null) return false;
+        var monitor = screen.Bounds;
 
         var style = User32.GetWindowLongPtr(hwnd, User32.GWL_STYLE);
         var hasCaption = (style & User32.WS_CAPTION) != 0;
 
-        return rect.Left <= info.rcMonitor.Left &&
-               rect.Top <= info.rcMonitor.Top &&
-               rect.Right >= info.rcMonitor.Right &&
-               rect.Bottom >= info.rcMonitor.Bottom &&
+        return rect.Left <= monitor.Left &&
+               rect.Top <= monitor.Top &&
+               rect.Right >= monitor.Right &&
+               rect.Bottom >= monitor.Bottom &&
                !hasCaption;
     }
 
@@ -74,5 +80,6 @@ public sealed class FullscreenDetector : IDisposable
         _timer.Stop();
         _timer.Tick -= CheckFullscreen;
         _windowManager = null;
+        _settingsStore = null;
     }
 }

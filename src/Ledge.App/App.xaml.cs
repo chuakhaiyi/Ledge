@@ -89,7 +89,7 @@ public partial class App : Application
         _hotkeyManager.Initialize(_settingsStore, _windowManager);
 
         var fullscreenDetector = _services.GetRequiredService<FullscreenDetector>();
-        fullscreenDetector.Initialize(_windowManager);
+        fullscreenDetector.Initialize(_windowManager, _settingsStore);
 
         _systemTray = _services.GetRequiredService<SystemTrayService>();
         _systemTray.Initialize(_windowManager);

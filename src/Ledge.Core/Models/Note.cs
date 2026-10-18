@@ -8,7 +8,8 @@ public record NotePosition(double X, double Y, double Width, double Height)
     public static NotePosition Empty => new(0, 0, 0, 0);
 }
 
-public sealed record NotePart(string Text = "", string? ImageFile = null, double Width = 240);
+public sealed record NotePart(string Text = "", string? ImageFile = null, double Width = 240,
+    string? Link = null, string? AttachmentFile = null);
 
 public record Note
 {

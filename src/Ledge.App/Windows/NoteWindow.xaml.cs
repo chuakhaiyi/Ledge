@@ -91,6 +91,7 @@ public partial class NoteWindow : Window
     {
         var hwnd = new WindowInteropHelper(this).Handle;
         SetWindowStyle(hwnd);
+        EnsureOnScreen();
         FocusEditor();
         if (SystemParameters.ClientAreaAnimation)
         {
@@ -293,10 +294,10 @@ public partial class NoteWindow : Window
 
     public void EnsureOnScreen()
     {
-        var screen = SystemParameters.WorkArea;
-        if (Left + Width > screen.Right) Left = screen.Right - Width;
-        if (Top + Height > screen.Bottom) Top = screen.Bottom - Height;
-        if (Left < screen.Left) Left = screen.Left;
-        if (Top < screen.Top) Top = screen.Top;
+        var dpi = User32.GetDpiForSystem() / 96d;
+        var bounds = new System.Drawing.Rectangle((int)(Left * dpi), (int)(Top * dpi), (int)(Width * dpi), (int)(Height * dpi));
+        var workArea = System.Windows.Forms.Screen.FromRectangle(bounds).WorkingArea;
+        Left = Math.Clamp(Left, workArea.Left / dpi, Math.Max(workArea.Left / dpi, workArea.Right / dpi - Width));
+        Top = Math.Clamp(Top, workArea.Top / dpi, Math.Max(workArea.Top / dpi, workArea.Bottom / dpi - Height));
     }
 }

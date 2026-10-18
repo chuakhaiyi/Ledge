@@ -47,7 +47,11 @@
 
 ## Images and editing
 
-Paste a screenshot with **Ctrl+V**, or use **Insert image** in the note toolbar for a PNG/JPEG. Images sit inline with text and fit the note width. Right-click an image to make it smaller/larger, open its original size, or delete it. Double-click also opens the full-size view. Image deletion supports Undo.
+Paste a screenshot with **Ctrl+V**, or use **Insert image** in the note toolbar for a PNG/JPEG. Images sit inline with text and fit the note width. Click an image to see its original size; right-click to resize or remove it. Image deletion supports Undo.
+
+Paste a web address, or finish typing one with Space/Enter, to make it a blue, underlined link. Click to open it in your browser. Right-click to rename its display text, copy the address, or remove the link while keeping the text. Only HTTP/HTTPS web addresses are opened as links.
+
+Use the always-visible **paperclip** button to attach a file, then click its name to open it in the default Windows app. Right-click to change its display name or remove it from the note. Files are copied into the `attachments` folder beside `store.json`, so moving the original does not break a note. Back up this folder along with `images` and `store.json`. Removing an attachment retains its copy for undo and backups; automatic orphan cleanup is not included. Search indexes display names, not attachment contents. Older Ledge releases cannot preserve these new content types when editing notes.
 
 Appearance settings control the note font and size. Lists starting with `-`, `*`, `•`, or a number continue on Enter; Tab/Shift+Tab adjust indentation and Enter on an empty list item ends the list.
 

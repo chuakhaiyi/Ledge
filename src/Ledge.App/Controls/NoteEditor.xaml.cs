@@ -57,6 +57,7 @@ public partial class NoteEditor : UserControl
     public void ConfigureTypography(SettingsStore settings)
     {
         TextBox.Images = new NoteImages(System.IO.Path.GetDirectoryName(settings.DataPath)!);
+        TextBox.Attachments = new NoteAttachments(System.IO.Path.GetDirectoryName(settings.DataPath)!);
         if (Note != null) LoadNote(Note);
         TextBox.SetBinding(Control.FontFamilyProperty, new Binding(nameof(SettingsStore.NoteFontFamily)) { Source = settings, Mode = BindingMode.OneWay });
         TextBox.SetBinding(Control.FontSizeProperty, new Binding(nameof(SettingsStore.NoteFontSize)) { Source = settings, Mode = BindingMode.OneWay });
@@ -117,6 +118,16 @@ public partial class NoteEditor : UserControl
         if (dialog.ShowDialog(Window.GetWindow(this)) != true) return;
         try { TextBox.InsertImageFile(dialog.FileName); }
         catch (Exception ex) { MessageBox.Show(Window.GetWindow(this), ex.Message, "Unable to insert image"); }
+    }
+
+    private async void AttachFile_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new Microsoft.Win32.OpenFileDialog { Title = "Attach file", Filter = "All files (*.*)|*.*" };
+        if (dialog.ShowDialog(Window.GetWindow(this)) != true) return;
+        AttachFileButton.IsEnabled = false;
+        try { await TextBox.InsertAttachmentAsync(dialog.FileName); }
+        catch (Exception ex) { MessageBox.Show(Window.GetWindow(this), ex.Message, "Unable to attach file"); }
+        finally { AttachFileButton.IsEnabled = true; }
     }
 
     private void ColorButton_Click(object sender, RoutedEventArgs e)

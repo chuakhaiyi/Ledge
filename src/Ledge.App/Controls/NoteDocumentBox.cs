@@ -10,11 +10,12 @@ using System.Windows.Media.Imaging;
 using Ledge.App.Services;
 using Ledge.Core.Models;
 
-public sealed class NoteDocumentBox : RichTextBox
+public sealed partial class NoteDocumentBox : RichTextBox
 {
     private bool _loading;
     private readonly System.Runtime.CompilerServices.ConditionalWeakTable<Image, object> _wiredImages = new();
     public NoteImages? Images { get; set; }
+    public NoteAttachments? Attachments { get; set; }
     public event Action? ContentEdited;
 
     public NoteDocumentBox()
@@ -29,9 +30,11 @@ public sealed class NoteDocumentBox : RichTextBox
                 foreach (var container in Leaves(paragraph.Inlines).OfType<InlineUIContainer>())
                     if (container.Tag is NotePart part && container.Child is Grid host)
                     {
-                        if (host.Children.Count == 0) host.Children.Add(CreateImage(part));
+                        if (host.Children.Count == 0) host.Children.Add(part.AttachmentFile != null ? CreateAttachment(part) : CreateImage(part));
                         if (host.Children[0] is Image image) WireImage(image);
+                        if (part.AttachmentFile != null && host.Children[0] is Button button) WireAttachment(button, container);
                     }
+            WireLinks();
             if (!_loading) ContentEdited?.Invoke();
         };
         SizeChanged += (_, _) =>
@@ -43,6 +46,7 @@ public sealed class NoteDocumentBox : RichTextBox
         };
         DataObject.AddPastingHandler(this, OnPaste);
         AllowDrop = false;
+        InitializeLinks();
         // Persist only text and images; block commands that introduce unsupported list/table formatting.
         CommandManager.AddPreviewExecutedHandler(this, (_, e) =>
         {
@@ -55,7 +59,7 @@ public sealed class NoteDocumentBox : RichTextBox
     private static IEnumerable<Inline> Leaves(InlineCollection inlines)
     {
         foreach (var inline in inlines)
-            if (inline is Span span) { foreach (var leaf in Leaves(span.Inlines)) yield return leaf; }
+            if (inline is Span span && inline is not Hyperlink) { foreach (var leaf in Leaves(span.Inlines)) yield return leaf; }
             else yield return inline;
     }
 
@@ -64,7 +68,7 @@ public sealed class NoteDocumentBox : RichTextBox
         var parts = new List<NotePart>();
         void AddText(string value)
         {
-            if (parts.LastOrDefault() is { ImageFile: null } previous) parts[^1] = previous with { Text = previous.Text + value };
+            if (parts.LastOrDefault() is { ImageFile: null, AttachmentFile: null, Link: null } previous) parts[^1] = previous with { Text = previous.Text + value };
             else parts.Add(new NotePart(value));
         }
         foreach (var paragraph in Document.Blocks.OfType<Paragraph>())
@@ -72,6 +76,7 @@ public sealed class NoteDocumentBox : RichTextBox
             if (paragraph != Document.Blocks.FirstBlock) AddText("\n");
             foreach (var inline in Leaves(paragraph.Inlines))
                 if (inline is Run run) AddText(run.Text);
+                else if (inline is Hyperlink link) parts.Add(new NotePart(new TextRange(link.ContentStart, link.ContentEnd).Text, Link: link.NavigateUri?.AbsoluteUri));
                 else if (inline is LineBreak) AddText("\n");
                 else if (inline is InlineUIContainer { Tag: NotePart part }) parts.Add(part);
         }
@@ -81,7 +86,7 @@ public sealed class NoteDocumentBox : RichTextBox
     // Plain-text coordinates keep list handling and callers independent of WPF's formatting symbols.
     public string Text
     {
-        get => string.Concat(ReadContent().Select(p => p.ImageFile == null ? p.Text : "\uFFFC"));
+        get => string.Concat(ReadContent().Select(p => p.ImageFile == null && p.AttachmentFile == null ? p.Text : "\uFFFC"));
         set => LoadContent([new NotePart(value)]);
     }
     public int SelectionLength => Math.Abs(IndexOf(Selection.End) - IndexOf(Selection.Start));
@@ -95,6 +100,9 @@ public sealed class NoteDocumentBox : RichTextBox
                 yield return (paragraph.ElementStart, paragraph.ContentStart, "\n");
             foreach (var inline in Leaves(paragraph.Inlines))
                 if (inline is Run run) yield return (run.ContentStart, run.ContentEnd, run.Text);
+                else if (inline is Hyperlink link)
+                    foreach (var child in Leaves(link.Inlines))
+                        if (child is Run linkedRun) yield return (linkedRun.ContentStart, linkedRun.ContentEnd, linkedRun.Text);
                 else if (inline is LineBreak) yield return (inline.ElementStart, inline.ElementEnd, "\n");
                 else if (inline is InlineUIContainer) yield return (inline.ElementStart, inline.ElementEnd, "\uFFFC");
         }
@@ -118,7 +126,11 @@ public sealed class NoteDocumentBox : RichTextBox
         foreach (var segment in Segments())
         {
             if (index <= segment.Text.Length)
-                return index == segment.Text.Length ? segment.End : segment.Start.GetPositionAtOffset(index, LogicalDirection.Forward)!;
+            {
+                if (index != segment.Text.Length) return segment.Start.GetPositionAtOffset(index, LogicalDirection.Forward)!;
+                return segment.End.Parent is Run { Parent: Hyperlink link } run && ReferenceEquals(link.Inlines.LastInline, run)
+                    ? link.ElementEnd : segment.End;
+            }
             index -= segment.Text.Length;
         }
         return Document.ContentEnd;
@@ -136,8 +148,11 @@ public sealed class NoteDocumentBox : RichTextBox
             var paragraph = new Paragraph { Margin = new Thickness(0) };
             Document.Blocks.Add(paragraph);
             foreach (var part in parts)
-                if (part.ImageFile != null) paragraph.Inlines.Add(CreateImageInline(part));
+                if (part.AttachmentFile != null) paragraph.Inlines.Add(CreateAttachmentInline(part));
+                else if (part.ImageFile != null) paragraph.Inlines.Add(CreateImageInline(part));
+                else if (TryWebUri(part.Link, out var uri)) paragraph.Inlines.Add(CreateLink(part.Text, uri));
                 else paragraph.Inlines.Add(new Run(part.Text));
+            DetectLinks();
         }
         finally { _loading = false; }
         ContentEdited?.Invoke();
@@ -155,7 +170,7 @@ public sealed class NoteDocumentBox : RichTextBox
     private FrameworkElement CreateImage(NotePart part)
     {
         var image = new Image { Stretch = Stretch.Uniform, Width = double.IsFinite(part.Width) ? Math.Clamp(part.Width, 40, 1200) : 240,
-            ToolTip = "Double-click to view full size; right-click for image options", Tag = part.ImageFile };
+            ToolTip = "Click to view full size; right-click for image options", Cursor = Cursors.Hand, Tag = part.ImageFile };
         image.MaxWidth = Math.Max(40, ActualWidth - 12);
         System.Windows.Automation.AutomationProperties.SetName(image, "Attached image");
         try { image.Source = Images?.Load(part.ImageFile!); }
@@ -173,7 +188,7 @@ public sealed class NoteDocumentBox : RichTextBox
         _wiredImages.Add(image, new object());
         var part = new NotePart(ImageFile: file);
         image.MaxWidth = Math.Max(40, ActualWidth - 12);
-        image.MouseDown += (_, e) => { if (e.ClickCount == 2) { OpenImage(part); e.Handled = true; } };
+        image.MouseLeftButtonDown += (_, e) => { OpenImage(part); e.Handled = true; };
         var menu = new ContextMenu { StaysOpen = false };
         menu.PreviewKeyDown += (_, e) => { if (e.Key == Key.Escape) { menu.IsOpen = false; e.Handled = true; } };
         void Add(string title, Action action)
@@ -217,7 +232,7 @@ public sealed class NoteDocumentBox : RichTextBox
         try
         {
             var source = Images!.Load(part.ImageFile!, fullSize: true);
-            var viewer = new Window { Title = "Ledge — Image", Width = 900, Height = 650, Owner = Window.GetWindow(this),
+            var viewer = new Window { Title = "Ledge — Image", Width = 900, Height = 650, Owner = Window.GetWindow(this), WindowStartupLocation = WindowStartupLocation.CenterOwner,
                 Content = new ScrollViewer { HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
                     Content = new Image { Source = source, Stretch = Stretch.None } } };
             viewer.KeyDown += (_, e) => { if (e.Key == Key.Escape) viewer.Close(); };
@@ -258,7 +273,7 @@ public sealed class NoteDocumentBox : RichTextBox
             {
                 foreach (var file in files) InsertImageFile(file);
             }
-            else if (e.DataObject.GetData(DataFormats.UnicodeText) is string text) Selection.Text = text;
+            else if (e.DataObject.GetData(DataFormats.UnicodeText) is string text) { Selection.Text = text; DetectLinks(); }
         }
         catch (Exception ex) { MessageBox.Show(ex.Message, "Unable to paste into note"); }
     }

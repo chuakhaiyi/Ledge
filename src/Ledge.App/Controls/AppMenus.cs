@@ -103,7 +103,7 @@ internal static class AppMenus
         return menu;
     }
 
-    private static void EnableOverlayDismissal(ContextMenu menu)
+    internal static void EnableOverlayDismissal(ContextMenu menu)
     {
         menu.StaysOpen = false;
         menu.PreviewKeyDown += (_, e) =>

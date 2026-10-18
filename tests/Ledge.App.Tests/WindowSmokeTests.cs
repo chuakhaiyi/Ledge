@@ -28,7 +28,7 @@ public class WindowSmokeTests
             var directory = Path.Combine(Path.GetTempPath(), "Ledge-ui-test-" + Guid.NewGuid());
             try
             {
-                var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+                var app = new App { ShutdownMode = ShutdownMode.OnExplicitShutdown };
                 foreach (var name in new[] { "Colors.Light", "Styles", "Templates" })
                     app.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri($"pack://application:,,,/Ledge.App;component/Resources/{name}.xaml") });
                 SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext());
@@ -37,6 +37,51 @@ public class WindowSmokeTests
                 using var store = new NoteStore(persistence);
                 VerifySearch(app, directory);
                 if (Environment.GetEnvironmentVariable("LEDGE_SEARCH_MEMORY") == "1") { app.Shutdown(); return; }
+                var displaySettings = new SettingsStore(new FilePersistence(Settings.Default, Path.Combine(directory, "display-check")), Settings.Default);
+                using (var detector = new FullscreenDetector())
+                {
+                    detector.Initialize(new WindowManager(), displaySettings);
+                    ((DispatcherTimer)typeof(FullscreenDetector).GetField("_timer", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(detector)!).Stop();
+                    var classify = typeof(FullscreenDetector).GetMethod("IsFullscreen", BindingFlags.Instance | BindingFlags.NonPublic)!;
+                    bool IsFullscreen(Window window) => (bool)classify.Invoke(detector, new object[] { new System.Windows.Interop.WindowInteropHelper(window).Handle })!;
+                    var scale = Ledge.Native.Interop.User32.GetDpiForSystem() / 96d;
+                    var displays = System.Windows.Forms.Screen.AllScreens;
+                    var probe = new Window { WindowStyle = WindowStyle.None, ResizeMode = ResizeMode.NoResize, ShowActivated = false, ShowInTaskbar = false };
+                    foreach (var display in displays)
+                    {
+                        var bounds = display.Bounds;
+                        probe.Left = bounds.Left / scale; probe.Top = bounds.Top / scale;
+                        probe.Width = bounds.Width / scale; probe.Height = bounds.Height / scale;
+                        probe.Show();
+                        Pump(50);
+                        displaySettings.DockMonitorId = display.DeviceName;
+                        Assert.True(IsFullscreen(probe), "Fullscreen on the dock's own display must still hide it.");
+                        foreach (var other in displays.Where(d => d.DeviceName != display.DeviceName))
+                        {
+                            displaySettings.DockMonitorId = other.DeviceName;
+                            Assert.False(IsFullscreen(probe), $"An application on {display.DeviceName} {display.Bounds} must not hide the dock on {other.DeviceName} {other.Bounds}.");
+                        }
+                        displaySettings.DockMonitorId = display.DeviceName;
+                        probe.Width -= 80;
+                        Assert.False(IsFullscreen(probe));
+                        probe.Width += 80;
+                        Assert.True(IsFullscreen(probe));
+                        displaySettings.DockMonitorId = "disconnected-display";
+                        Assert.Equal(display.Primary, IsFullscreen(probe));
+                    }
+                    probe.Left = displays.Min(d => d.Bounds.Left) / scale;
+                    probe.Top = displays.Min(d => d.Bounds.Top) / scale;
+                    probe.Width = (displays.Max(d => d.Bounds.Right) - displays.Min(d => d.Bounds.Left)) / scale;
+                    probe.Height = (displays.Max(d => d.Bounds.Bottom) - displays.Min(d => d.Bounds.Top)) / scale;
+                    foreach (var display in displays)
+                    {
+                        displaySettings.DockMonitorId = display.DeviceName;
+                        Assert.True(IsFullscreen(probe), "A fullscreen window spanning the dock's display must hide it.");
+                    }
+                    probe.WindowStyle = WindowStyle.SingleBorderWindow;
+                    Assert.False(IsFullscreen(probe), "A normal window must not be classified as fullscreen.");
+                    probe.Close();
+                }
                 foreach (var paperTheme in new[] { "Light", "Dark" })
                 foreach (var paperEdge in new[] { DockEdge.Left, DockEdge.Right, DockEdge.Top })
                 {
@@ -133,6 +178,45 @@ public class WindowSmokeTests
                 var editor = Descendants<NoteEditor>(noteWindow).Single();
                 var text = Descendants<NoteDocumentBox>(editor).Single();
                 var beforeImages = text.Text;
+                var attachmentSource = Path.Combine(directory, "Meeting brief.txt");
+                File.WriteAllText(attachmentSource, "Attachment test contents");
+                text.Text = "Read https://example.com/ ";
+                text.CaretIndex = text.Text.Length;
+                var attaching = text.InsertAttachmentAsync(attachmentSource);
+                while (!attaching.IsCompleted) Pump(10);
+                attaching.GetAwaiter().GetResult();
+                Pump(50);
+                File.Delete(attachmentSource);
+                Assert.True(((Button)editor.FindName("AttachFileButton")).IsVisible);
+                void RenameInline(ContextMenu menu, int index, string label)
+                {
+                    text.Dispatcher.BeginInvoke(new Action(() =>
+                    {
+                        var rename = app.Windows.OfType<Window>().Single(w => w.Title == "Rename");
+                        Descendants<TextBox>(rename).Single().Text = label;
+                        Descendants<Button>(rename).Single().RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                    }));
+                    ((MenuItem)menu.Items[index]).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+                }
+                Assert.Single(text.ReadContent().Where(p => p.AttachmentFile != null));
+                var attachmentContainer = text.Document.Blocks.OfType<System.Windows.Documents.Paragraph>().Single().Inlines.OfType<System.Windows.Documents.InlineUIContainer>().Single();
+                var attachmentButton = Assert.IsType<Button>(((Grid)attachmentContainer.Child).Children[0]);
+                Capture(noteWindow, "links-and-attachments-before-rename");
+                RenameInline(attachmentButton.ContextMenu, 1, "Meeting brief");
+                var linked = text.Document.Blocks.OfType<System.Windows.Documents.Paragraph>().Single().Inlines.OfType<System.Windows.Documents.Hyperlink>().Single();
+                RenameInline(linked.ContextMenu, 1, "Project website");
+                var linkedParts = text.ReadContent();
+                Assert.Equal("Project website", linkedParts.Single(p => p.Link != null).Text);
+                var attachmentPart = linkedParts.Single(p => p.AttachmentFile != null);
+                Assert.Equal("Meeting brief", attachmentPart.Text);
+                Assert.Equal("Attachment test contents", File.ReadAllText(text.Attachments!.Resolve(attachmentPart.AttachmentFile!)));
+                store.ForceSave();
+                var reopenedAttachments = Task.Run(() => persistence.LoadAsync()).GetAwaiter().GetResult().Notes.Single(n => n.Id == note.Id);
+                Assert.Equal(linkedParts, reopenedAttachments.Content);
+                Assert.Contains("Meeting brief", reopenedAttachments.Text);
+                Assert.Contains("Project website", reopenedAttachments.Text);
+                Assert.DoesNotContain("https://example.com/", reopenedAttachments.Text);
+                Capture(noteWindow, "links-and-attachments");
                 text.Text = "Before image\nAfter image";
                 text.CaretIndex = "Before image\n".Length;
                 var pixels = Enumerable.Repeat((byte)180, 160 * 90 * 4).ToArray();
@@ -167,6 +251,22 @@ public class WindowSmokeTests
                 Assert.Throws<InvalidDataException>(() => text.Images.Resolve("../store.json"));
                 var imageControl = Descendants<Image>(text).Single();
                 Assert.True(imageControl.ActualWidth <= text.ActualWidth);
+                void AssertImageClick(Image image, Window owner)
+                {
+                    var content = text.ReadContent();
+                    image.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Right) { RoutedEvent = Mouse.MouseDownEvent });
+                    Assert.DoesNotContain(app.Windows.OfType<Window>(), w => w.Title == "Ledge — Image");
+                    image.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left) { RoutedEvent = Mouse.MouseDownEvent });
+                    var viewer = Assert.Single(app.Windows.OfType<Window>().Where(w => w.Title == "Ledge — Image"));
+                    Assert.Same(owner, viewer.Owner);
+                    var original = Assert.IsAssignableFrom<BitmapSource>(((Image)((ScrollViewer)viewer.Content).Content).Source);
+                    Assert.Equal(160, original.PixelWidth);
+                    Assert.Equal(90, original.PixelHeight);
+                    Assert.Equal(content, text.ReadContent());
+                    viewer.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice, PresentationSource.FromVisual(viewer), 0, Key.Escape) { RoutedEvent = Keyboard.KeyDownEvent });
+                    Assert.False(viewer.IsVisible);
+                }
+                AssertImageClick(imageControl, noteWindow);
                 ((MenuItem)imageControl.ContextMenu.Items[1]).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
                 Assert.Equal(192, store.Notes.Single(n => n.Id == note.Id).Content!.Single(p => p.ImageFile != null).Width);
                 Capture(noteWindow, "inline-image");
@@ -177,6 +277,7 @@ public class WindowSmokeTests
                 reopened.Show();
                 Pump(50);
                 Assert.NotNull(Descendants<Image>(Descendants<NoteDocumentBox>(reopened).Single()).Single().Source);
+                AssertImageClick(Descendants<Image>(Descendants<NoteDocumentBox>(reopened).Single()).Single(), reopened);
                 reopened.Close();
                 // A deserialized snapshot has a new array even when its content is unchanged.
                 store.Update(savedImageNote with { Content = savedImageNote.Content!.ToArray() });
@@ -188,6 +289,7 @@ public class WindowSmokeTests
                 Assert.Single(text.ReadContent().Where(p => p.ImageFile != null));
                 Pump(50);
                 var restoredImage = Descendants<Image>(text).Single();
+                AssertImageClick(restoredImage, noteWindow);
                 ((MenuItem)restoredImage.ContextMenu.Items[2]).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
                 Assert.Equal(240, text.ReadContent().Single(p => p.ImageFile != null).Width);
                 var attachmentNote = store.Add("Attachment undo");
@@ -203,6 +305,24 @@ public class WindowSmokeTests
                 Pump(50);
                 Assert.Equal("Consolas", text.FontFamily.Source);
                 Assert.Equal(20d, text.FontSize);
+                void AssertDockFont(string family)
+                {
+                    var cards = Descendants<DockTab>(dock).ToArray();
+                    Assert.Contains(cards, card => card.PeekOnly);
+                    foreach (var card in cards)
+                        foreach (var name in new[] { "HeaderWord", "BodyText", "PeekWord" })
+                            Assert.Equal(family, ((TextBlock)card.FindName(name)).FontFamily.Source);
+                }
+                AssertDockFont("Consolas");
+                dock.Expand();
+                Pump(50);
+                Assert.Contains(Descendants<DockTab>(dock), card => !card.PeekOnly);
+                AssertDockFont("Consolas");
+                settings.NoteFontFamily = "Georgia";
+                Pump(50);
+                AssertDockFont("Georgia");
+                settings.NoteFontFamily = "Consolas";
+                dock.Collapse();
                 settings.SaveAsync().GetAwaiter().GetResult();
                 var savedTypography = Task.Run(() => persistence.LoadAsync()).GetAwaiter().GetResult().Settings;
                 Assert.Equal("Consolas", savedTypography.NoteFontFamily);
@@ -505,12 +625,60 @@ public class WindowSmokeTests
                 Pump(250);
                 Assert.False(((FrameworkElement)dock.FindName("ExpandedView")).IsVisible);
                 dock.Close();
-                var manager = new WindowManager();
+                var manager = App.GetService<WindowManager>();
                 manager.Initialize(store, settings);
                 manager.ShowDock();
                 Pump(250);
                 var managedDock = Assert.Single(app.Windows.OfType<DockWindow>().Where(window => window.IsVisible));
                 Assert.True(managedDock.IsVisible);
+                var dpi = Ledge.Native.Interop.User32.GetDpiForSystem() / 96d;
+                var offscreenLeft = MonitorCatalog.GetAvailable().Min(m => m.Left) / dpi - 300;
+                foreach (var edge in new[] { DockEdge.Left, DockEdge.Right, DockEdge.Top })
+                {
+                    settings.DockEdge = edge;
+                    Pump(800);
+                    managedDock.Collapse();
+                    typeof(DockWindow).GetMethod("Peek", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(managedDock, null);
+                    var card = Descendants<DockTab>(managedDock).First(t => t.PeekOnly);
+                    store.SetPosition(store.Notes.Single(n => n.Id == card.Note!.Id), new NotePosition(offscreenLeft, 80, 280, 320));
+                    typeof(DockTab).GetMethod("Tab_MouseEnter", BindingFlags.Instance | BindingFlags.NonPublic)!
+                        .Invoke(card, new object[] { card, new MouseEventArgs(Mouse.PrimaryDevice, 0) });
+                    Pump(600);
+                    var surface = (FrameworkElement)card.FindName("TabBorder");
+                    var clickPoint = surface.TranslatePoint(new Point(surface.ActualWidth / 2, surface.ActualHeight / 2), managedDock);
+                    var hit = Assert.IsAssignableFrom<UIElement>(managedDock.InputHitTest(clickPoint));
+                    Assert.True(card.IsAncestorOf(hit) || ReferenceEquals(card, hit), $"Dock click missed the note on {edge}.");
+                    void ClickCard() => hit.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left)
+                        { RoutedEvent = Mouse.MouseDownEvent });
+                    void AssertOnScreen(NoteWindow opened)
+                    {
+                        var bounds = new Rect(opened.Left, opened.Top, opened.Width, opened.Height);
+                        Assert.Contains(MonitorCatalog.GetAvailable(), m => new Rect(m.Left / dpi, m.Top / dpi, m.Width / dpi, m.Height / dpi).Contains(bounds));
+                    }
+                    ClickCard();
+                    Pump(200);
+                    var opened = Assert.Single(app.Windows.OfType<NoteWindow>());
+                    Assert.Equal(card.Note!.Id, opened.Note!.Id);
+                    AssertOnScreen(opened);
+                    opened.Left = offscreenLeft;
+                    opened.WindowState = WindowState.Minimized;
+                    ClickCard();
+                    Pump(200);
+                    Assert.Same(opened, Assert.Single(app.Windows.OfType<NoteWindow>()));
+                    Assert.Equal(WindowState.Normal, opened.WindowState);
+                    AssertOnScreen(opened);
+                    foreach (var monitor in MonitorCatalog.GetAvailable())
+                    {
+                        var position = new Point(monitor.Left / dpi + 20, monitor.Top / dpi + 20);
+                        opened.Left = position.X;
+                        opened.Top = position.Y;
+                        opened.EnsureOnScreen();
+                        Assert.Equal(position, new Point(opened.Left, opened.Top));
+                    }
+                    Capture(opened, $"dock-open-{edge}");
+                    opened.Close();
+                    Pump(250);
+                }
                 using var tray = new SystemTrayService();
                 tray.Initialize(manager);
                 var trayIcon = (TaskbarIcon)typeof(SystemTrayService).GetField("_notifyIcon", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(tray)!;
@@ -522,15 +690,38 @@ public class WindowSmokeTests
                 Assert.Contains(hoverMenu.Items.OfType<MenuItem>(), item => Equals(item.Header, "Settings"));
                 trayIcon.RaiseEvent(new RoutedEventArgs(TaskbarIcon.PreviewTrayToolTipOpenEvent));
                 Assert.Same(hoverMenu, typeof(SystemTrayService).GetField("_contextMenu", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(tray));
-                var outsideWindow = new Window { Width = 180, Height = 120, ShowInTaskbar = false };
+                var outsideInput = new TextBox();
+                var outsideWindow = new Window { Width = 180, Height = 120, ShowInTaskbar = false, Content = outsideInput };
                 outsideWindow.Show();
                 outsideWindow.Activate();
-                Pump(100);
-                Assert.False(hoverMenu.IsOpen);
+                outsideInput.Focus();
+                Pump(250);
+                // Windows may deny foreground activation to a background test process.
+                if (Ledge.Native.Interop.User32.GetForegroundWindow() == new System.Windows.Interop.WindowInteropHelper(outsideWindow).Handle)
+                    Assert.False(hoverMenu.IsOpen);
+                else
+                    hoverMenu.IsOpen = false;
                 outsideWindow.Close();
                 typeof(SystemTrayService).GetMethod("ShowContextMenu", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(tray, null);
                 var hideMenu = (ContextMenu)typeof(SystemTrayService).GetField("_contextMenu", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(tray)!;
                 Assert.False(hideMenu.StaysOpen);
+                Pump(100);
+                var hookField = typeof(SystemTrayService).GetField("_mouseHook", BindingFlags.Instance | BindingFlags.NonPublic)!;
+                Assert.True((nint)hookField.GetValue(tray)! != 0, $"Hook missing: open={hideMenu.IsOpen}, hwnd={typeof(SystemTrayService).GetField("_menuHandle", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(tray)}, error={System.Runtime.InteropServices.Marshal.GetLastWin32Error()}");
+                var popupSource = Assert.IsType<System.Windows.Interop.HwndSource>(PresentationSource.FromVisual(hideMenu));
+                Assert.True(Ledge.Native.Interop.User32.GetWindowRect(popupSource.Handle, out var menuBounds));
+                var dismissClick = typeof(SystemTrayService).GetMethod("DismissOnOutsideClick", BindingFlags.Instance | BindingFlags.NonPublic)!;
+                dismissClick.Invoke(tray, new object[] { new Ledge.Native.Interop.User32.POINT
+                    { X = menuBounds.Left + 5, Y = menuBounds.Top + 5 } });
+                Pump(50);
+                Assert.True(hideMenu.IsOpen);
+                dismissClick.Invoke(tray, new object[] { new Ledge.Native.Interop.User32.POINT
+                    { X = menuBounds.Left - 5, Y = menuBounds.Top } });
+                Pump(350); // Includes the popup's closing animation before checking cleanup.
+                Assert.False(hideMenu.IsOpen); // No focus/deactivation or WPF capture event required.
+                Assert.Equal((nint)0, (nint)hookField.GetValue(tray)!);
+                typeof(SystemTrayService).GetMethod("ShowContextMenu", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(tray, null);
+                hideMenu = (ContextMenu)typeof(SystemTrayService).GetField("_contextMenu", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(tray)!;
                 var outsideClick = new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left)
                 { RoutedEvent = Mouse.PreviewMouseDownOutsideCapturedElementEvent };
                 hideMenu.RaiseEvent(outsideClick);
@@ -599,7 +790,7 @@ public class WindowSmokeTests
         }) { IsBackground = true };
         thread.SetApartmentState(ApartmentState.STA);
         thread.Start();
-        Assert.True(thread.Join(TimeSpan.FromSeconds(Environment.GetEnvironmentVariable("LEDGE_SEARCH_MEMORY") == "1" ? 420 : 90)), "UI construction or shutdown hung.");
+        Assert.True(thread.Join(TimeSpan.FromSeconds(Environment.GetEnvironmentVariable("LEDGE_SEARCH_MEMORY") == "1" ? 420 : 120)), "UI construction or shutdown hung.");
         Assert.Null(failure);
     }
 

@@ -93,6 +93,9 @@ public partial class DockWindow : Window
         _noteStore = noteStore;
         _settingsStore = settingsStore;
         InitializeComponent();
+        foreach (var notes in new[] { CollapsedTabs, PinnedTabs, TabsList })
+            notes.SetBinding(Control.FontFamilyProperty, new System.Windows.Data.Binding(nameof(SettingsStore.NoteFontFamily))
+                { Source = settingsStore, Mode = System.Windows.Data.BindingMode.OneWay });
         CollapsedNotes = _dockItems;
         PinnedNotes = Array.Empty<NoteRow>();
         VisibleUnpinnedNotes = _dockItems;

@@ -70,6 +70,8 @@ public sealed class WindowManager
         note = current;
         if (_noteWindows.TryGetValue(note.Id, out var existing))
         {
+            if (existing.WindowState == WindowState.Minimized) existing.WindowState = WindowState.Normal;
+            existing.EnsureOnScreen();
             existing.Activate();
             existing.FocusEditor();
             return;

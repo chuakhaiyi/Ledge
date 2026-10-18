@@ -11,12 +11,12 @@
    <StackPanel x:Name="FullContent">
     <DockPanel Margin="0,0,0,6">
      <Ellipse x:Name="PinnedDot" Style="{StaticResource LabelDot}" Width="5" Height="5" Fill="{DynamicResource AccentBrush}" Margin="0,0,6,0" Visibility="Collapsed"/>
-     <TextBlock x:Name="HeaderWord" Style="{StaticResource DotLabelText}" FontFamily="{StaticResource UIFont}" FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+     <TextBlock x:Name="HeaderWord" Style="{StaticResource DotLabelText}" FontFamily="{Binding FontFamily, RelativeSource={RelativeSource AncestorType=local:DockTab}}" FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
     </DockPanel>
-    <TextBlock x:Name="BodyText" FontFamily="{StaticResource UIFont}" FontSize="12" LineHeight="17" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxHeight="20"/>
+    <TextBlock x:Name="BodyText" FontFamily="{Binding FontFamily, RelativeSource={RelativeSource AncestorType=local:DockTab}}" FontSize="12" LineHeight="17" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxHeight="20"/>
    </StackPanel>
    <TextBlock x:Name="PeekWord" Width="84" HorizontalAlignment="Left" VerticalAlignment="Center"
-              FontFamily="{StaticResource UIFont}" FontSize="12" FontWeight="Medium" TextTrimming="CharacterEllipsis" Visibility="Hidden"/>
+              FontFamily="{Binding FontFamily, RelativeSource={RelativeSource AncestorType=local:DockTab}}" FontSize="12" FontWeight="Medium" TextTrimming="CharacterEllipsis" Visibility="Hidden"/>
   </Grid>
  </local:ContinuousSurface>
 </UserControl>
