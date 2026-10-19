@@ -111,6 +111,15 @@ public class AttachmentTests
                 Assert.Equal(original, box.ReadContent());
                 Assert.Equal(BaselineAlignment.Center, box.Document.Blocks.OfType<Paragraph>().Single()
                     .Inlines.OfType<InlineUIContainer>().Single().BaselineAlignment);
+                box.Text = "Prefix ";
+                box.CaretIndex = box.Text.Length;
+                var pastedLinks = new DataObject(DataFormats.UnicodeText, "https://example.com/\nhttps://example.org/");
+                box.RaiseEvent(new DataObjectPastingEventArgs(pastedLinks, false, DataFormats.UnicodeText));
+                Assert.Equal(2, box.ReadContent().Count(p => p.Link != null));
+                Assert.True(box.Undo());
+                Assert.Equal("Prefix ", box.Text);
+                Assert.True(box.Redo());
+                Assert.Equal(2, box.ReadContent().Count(p => p.Link != null));
             }
             catch (Exception ex) { failure = ex; }
             finally { Directory.Delete(directory, true); }

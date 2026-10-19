@@ -13,6 +13,58 @@ using Xunit;
 public class NoteDocumentBoxTests
 {
     [Fact]
+    public void LargePastePreservesTextAndRemainsEditable()
+    {
+        Exception? failure = null;
+        var report = new List<string>();
+        var thread = new Thread(() =>
+        {
+            System.Windows.Interop.HwndSource? host = null;
+            try
+            {
+                var box = new NoteDocumentBox { FontSize = 15 };
+                host = new System.Windows.Interop.HwndSource(new System.Windows.Interop.HwndSourceParameters("Large paste check")
+                    { Width = 300, Height = 360, WindowStyle = unchecked((int)0x90000000) });
+                host.RootVisual = box;
+                SpellCheck.SetIsEnabled(box, true);
+                var publications = 0;
+                box.ContentEdited += () => { _ = box.ReadContent(); publications++; };
+                foreach (var lines in new[] { 300, 3000 })
+                {
+                    box.Text = "";
+                    var text = string.Join("\n", Enumerable.Repeat("These meeting notes describe the project and the next actions.", lines));
+                    publications = 0;
+                    var watch = System.Diagnostics.Stopwatch.StartNew();
+                    var data = new DataObject(DataFormats.UnicodeText, text);
+                    box.RaiseEvent(new DataObjectPastingEventArgs(data, false, DataFormats.UnicodeText));
+                    var paste = watch.Elapsed.TotalMilliseconds;
+                    Assert.Equal(text, box.Text.Replace("\r\n", "\n"));
+                    watch.Restart();
+                    for (var i = 0; i < 10; i++) _ = box.ReadContent();
+                    var read = watch.Elapsed.TotalMilliseconds / 10;
+                    box.CaretIndex = box.Text.Length;
+                    watch.Restart();
+                    box.SelectedText = " extra";
+                    var edit = watch.Elapsed.TotalMilliseconds;
+                    watch.Restart();
+                    box.UpdateLayout();
+                    report.Add($"lines={lines}; chars={text.Length}; paste_ms={paste:F1}; read_ms={read:F1}; edit_ms={edit:F1}; layout_ms={watch.Elapsed.TotalMilliseconds:F1}; publications={publications}");
+                    Assert.EndsWith(" extra", box.Text);
+                    Assert.True(box.Undo());
+                    Assert.Equal(text, box.Text.Replace("\r\n", "\n"));
+                }
+            }
+            catch (Exception ex) { failure = ex; }
+            finally { host?.Dispose(); }
+        });
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.Start();
+        Assert.True(thread.Join(TimeSpan.FromSeconds(120)), "Large paste stalled the editor.");
+        if (Environment.GetEnvironmentVariable("LEDGE_PASTE_REPORT") is { } path) File.WriteAllLines(path, report);
+        Assert.Null(failure);
+    }
+
+    [Fact]
     public void ImageDeletionHasItsOwnUndoUnit()
     {
         Exception? failure = null;

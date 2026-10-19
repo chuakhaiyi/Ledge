@@ -66,20 +66,29 @@ public sealed partial class NoteDocumentBox : RichTextBox
     public NotePart[] ReadContent()
     {
         var parts = new List<NotePart>();
-        void AddText(string value)
+        var text = new System.Text.StringBuilder();
+        var hasText = false;
+        void FlushText()
         {
-            if (parts.LastOrDefault() is { ImageFile: null, AttachmentFile: null, Link: null } previous) parts[^1] = previous with { Text = previous.Text + value };
-            else parts.Add(new NotePart(value));
+            if (!hasText) return;
+            parts.Add(new NotePart(text.ToString()));
+            text.Clear();
+            hasText = false;
         }
         foreach (var paragraph in Document.Blocks.OfType<Paragraph>())
         {
-            if (paragraph != Document.Blocks.FirstBlock) AddText("\n");
+            if (paragraph != Document.Blocks.FirstBlock) { text.Append('\n'); hasText = true; }
             foreach (var inline in Leaves(paragraph.Inlines))
-                if (inline is Run run) AddText(run.Text);
-                else if (inline is Hyperlink link) parts.Add(new NotePart(new TextRange(link.ContentStart, link.ContentEnd).Text, Link: link.NavigateUri?.AbsoluteUri));
-                else if (inline is LineBreak) AddText("\n");
-                else if (inline is InlineUIContainer { Tag: NotePart part }) parts.Add(part);
+                if (inline is Run run) { text.Append(run.Text); hasText = true; }
+                else if (inline is Hyperlink link)
+                {
+                    FlushText();
+                    parts.Add(new NotePart(new TextRange(link.ContentStart, link.ContentEnd).Text, Link: link.NavigateUri?.AbsoluteUri));
+                }
+                else if (inline is LineBreak) { text.Append('\n'); hasText = true; }
+                else if (inline is InlineUIContainer { Tag: NotePart part }) { FlushText(); parts.Add(part); }
         }
+        FlushText();
         return parts.ToArray();
     }
 
@@ -273,7 +282,14 @@ public sealed partial class NoteDocumentBox : RichTextBox
             {
                 foreach (var file in files) InsertImageFile(file);
             }
-            else if (e.DataObject.GetData(DataFormats.UnicodeText) is string text) { Selection.Text = text; DetectLinks(); }
+            else if (e.DataObject.GetData(DataFormats.UnicodeText) is string text)
+            {
+                BeginChange();
+                var wasLoading = _loading;
+                _loading = true;
+                try { Selection.Text = text; DetectLinks(); }
+                finally { _loading = wasLoading; EndChange(); }
+            }
         }
         catch (Exception ex) { MessageBox.Show(ex.Message, "Unable to paste into note"); }
     }

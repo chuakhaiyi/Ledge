@@ -65,6 +65,7 @@ public partial class NoteEditor : UserControl
 
     private void OnListKeyDown(object sender, KeyEventArgs e)
     {
+        if (e.Key is not (Key.Enter or Key.Tab or Key.Back)) return;
         if (TextBox.SelectionLength != 0 || (Keyboard.Modifiers & (ModifierKeys.Control | ModifierKeys.Alt | ModifierKeys.Windows)) != 0) return;
         var edit = ListEditing.Edit(TextBox.Text, TextBox.CaretIndex, e.Key.ToString(), Keyboard.Modifiers.HasFlag(ModifierKeys.Shift));
         if (edit is not { } change) return;
