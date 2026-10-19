@@ -36,6 +36,12 @@ public sealed class WindowManager
         }
         _dockWindow.Show();
         _dockWindow.UpdatePosition();
+        KeepDockAboveApplications();
+    }
+
+    internal void KeepDockAboveApplications()
+    {
+        if (!_dockHidden && _dockWindow?.IsVisible == true) _dockWindow.EnsureTopmost();
     }
 
     public void HideDock()

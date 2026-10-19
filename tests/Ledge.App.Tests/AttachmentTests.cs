@@ -53,6 +53,8 @@ public class AttachmentTests
             try
             {
                 var box = new NoteDocumentBox { Attachments = new NoteAttachments(directory) };
+                var attachmentStyle = new Style(typeof(Button));
+                box.Resources.Add("NoteAttachmentButton", attachmentStyle);
                 box.ApplyTemplate();
                 box.Text = "Visit https://example.com/page, then www.example.org. Normal text.";
                 var parts = box.ReadContent();
@@ -90,17 +92,25 @@ public class AttachmentTests
                 var original = box.ReadContent();
                 var container = box.Document.Blocks.OfType<Paragraph>().Single().Inlines.OfType<InlineUIContainer>().Single();
                 var button = Assert.IsType<Button>(((Grid)container.Child).Children[0]);
+                Assert.Equal(BaselineAlignment.Center, container.BaselineAlignment);
                 Assert.Equal("📎 Custom display name", button.Content);
+                Assert.Same(attachmentStyle, button.Style);
                 ((MenuItem)button.ContextMenu.Items[^1]).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
                 Assert.DoesNotContain(box.ReadContent(), p => p.AttachmentFile != null);
                 Assert.True(box.Undo());
                 Assert.Equal(original, box.ReadContent());
                 container = box.Document.Blocks.OfType<Paragraph>().Single().Inlines.OfType<InlineUIContainer>().Single();
+                Assert.Equal(BaselineAlignment.Center, container.BaselineAlignment);
                 Assert.NotNull(Assert.IsType<Button>(((Grid)container.Child).Children[0]).ContextMenu);
+                button = (Button)((Grid)container.Child).Children[0];
+                Assert.Same(attachmentStyle, button.Style);
+                Assert.NotNull(System.Windows.Data.BindingOperations.GetBinding(button, Control.ForegroundProperty));
                 Assert.True(box.Redo());
                 Assert.DoesNotContain(box.ReadContent(), p => p.AttachmentFile != null);
                 box.LoadContent(original);
                 Assert.Equal(original, box.ReadContent());
+                Assert.Equal(BaselineAlignment.Center, box.Document.Blocks.OfType<Paragraph>().Single()
+                    .Inlines.OfType<InlineUIContainer>().Single().BaselineAlignment);
             }
             catch (Exception ex) { failure = ex; }
             finally { Directory.Delete(directory, true); }

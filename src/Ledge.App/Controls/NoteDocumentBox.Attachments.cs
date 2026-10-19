@@ -161,6 +161,7 @@ public sealed partial class NoteDocumentBox
     {
         var host = new Grid { Children = { CreateAttachment(part) } };
         var container = position == null ? new InlineUIContainer(host) : new InlineUIContainer(host, position);
+        container.BaselineAlignment = BaselineAlignment.Center;
         container.Tag = part;
         WireAttachment((Button)host.Children[0], container);
         return container;
@@ -175,8 +176,6 @@ public sealed partial class NoteDocumentBox
             MaxWidth = Math.Max(40, ActualWidth - 12), Cursor = Cursors.Hand,
             HorizontalContentAlignment = HorizontalAlignment.Left
         };
-        if (TryFindResource("NoteAttachmentButton") is Style style) button.Style = style;
-        button.SetBinding(ForegroundProperty, new System.Windows.Data.Binding(nameof(Foreground)) { Source = this });
         return button;
     }
 
@@ -184,6 +183,9 @@ public sealed partial class NoteDocumentBox
     {
         if (_wiredAttachments.TryGetValue(button, out _)) return;
         _wiredAttachments.Add(button, new object());
+        // WPF undo restores the button without its style or foreground binding.
+        if (TryFindResource("NoteAttachmentButton") is Style style) button.Style = style;
+        button.SetBinding(ForegroundProperty, new System.Windows.Data.Binding(nameof(Foreground)) { Source = this });
         NotePart Part() => (NotePart)container.Tag;
         void Open()
         {

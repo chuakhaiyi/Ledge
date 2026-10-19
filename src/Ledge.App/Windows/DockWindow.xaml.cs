@@ -279,8 +279,9 @@ public partial class DockWindow : Window
         var exStyle = User32.GetWindowLongPtr(hwnd, User32.GWL_EXSTYLE);
         // The dock is a hover surface, never a foreground app window. This also
         // prevents the shell from treating the edge window as a fullscreen app.
-        exStyle |= User32.WS_EX_TOOLWINDOW | User32.WS_EX_TOPMOST | User32.WS_EX_NOACTIVATE;
+        exStyle |= User32.WS_EX_TOOLWINDOW | User32.WS_EX_NOACTIVATE;
         User32.SetWindowLongPtr(hwnd, User32.GWL_EXSTYLE, exStyle);
+        EnsureTopmost();
 
         var margins = new DwmApi.MARGINS { cxLeftWidth = -1, cxRightWidth = -1, cyTopHeight = -1, cyBottomHeight = -1 };
         DwmApi.DwmExtendFrameIntoClientArea(hwnd, ref margins);
@@ -289,6 +290,14 @@ public partial class DockWindow : Window
     public void UpdatePosition()
     {
         if (!_changingEdge) PlaceDock();
+    }
+
+    internal void EnsureTopmost()
+    {
+        var hwnd = new WindowInteropHelper(this).Handle;
+        if (hwnd != 0)
+            User32.SetWindowPos(hwnd, User32.HWND_TOPMOST, 0, 0, 0, 0,
+                User32.SWP_NOMOVE | User32.SWP_NOSIZE | User32.SWP_NOACTIVATE);
     }
 
     private void PlaceDock()

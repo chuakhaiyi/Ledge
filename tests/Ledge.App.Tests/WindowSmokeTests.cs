@@ -80,6 +80,19 @@ public class WindowSmokeTests
                     }
                     probe.WindowStyle = WindowStyle.SingleBorderWindow;
                     Assert.False(IsFullscreen(probe), "A normal window must not be classified as fullscreen.");
+                    probe.WindowStyle = WindowStyle.None;
+                    probe.ResizeMode = ResizeMode.CanResize;
+                    probe.WindowState = WindowState.Maximized;
+                    Pump(50);
+                    var probeHandle = new System.Windows.Interop.WindowInteropHelper(probe).Handle;
+                    Assert.True(Ledge.Native.Interop.User32.IsZoomed(probeHandle));
+                    var maximizedScreen = System.Windows.Forms.Screen.FromHandle(probeHandle);
+                    displaySettings.DockMonitorId = maximizedScreen.DeviceName;
+                    // Custom-titlebar apps can cover the full monitor when the taskbar auto-hides.
+                    var maximizedBounds = maximizedScreen.Bounds;
+                    Assert.True(Ledge.Native.Interop.User32.SetWindowPos(probeHandle, 0, maximizedBounds.Left, maximizedBounds.Top,
+                        maximizedBounds.Width, maximizedBounds.Height, Ledge.Native.Interop.User32.SWP_NOACTIVATE | Ledge.Native.Interop.User32.SWP_NOZORDER));
+                    Assert.False(IsFullscreen(probe), "A borderless maximized application must not hide the dock, even with full-monitor bounds.");
                     probe.Close();
                 }
                 foreach (var paperTheme in new[] { "Light", "Dark" })
@@ -217,6 +230,18 @@ public class WindowSmokeTests
                 Assert.Contains("Project website", reopenedAttachments.Text);
                 Assert.DoesNotContain("https://example.com/", reopenedAttachments.Text);
                 Capture(noteWindow, "links-and-attachments");
+                text.LoadContent([new NotePart("Before "), attachmentPart, new NotePart(" after")]);
+                Pump(50);
+                Capture(noteWindow, "attachment-text-alignment");
+                attachmentContainer = text.Document.Blocks.OfType<System.Windows.Documents.Paragraph>().Single().Inlines.OfType<System.Windows.Documents.InlineUIContainer>().Single();
+                attachmentButton = (Button)((Grid)attachmentContainer.Child).Children[0];
+                var attachmentStyle = attachmentButton.Style;
+                ((MenuItem)attachmentButton.ContextMenu.Items[^1]).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+                Assert.True(text.Undo());
+                Pump(50);
+                attachmentContainer = text.Document.Blocks.OfType<System.Windows.Documents.Paragraph>().Single().Inlines.OfType<System.Windows.Documents.InlineUIContainer>().Single();
+                Assert.Same(attachmentStyle, ((Button)((Grid)attachmentContainer.Child).Children[0]).Style);
+                Capture(noteWindow, "attachment-after-undo");
                 text.Text = "Before image\nAfter image";
                 text.CaretIndex = "Before image\n".Length;
                 var pixels = Enumerable.Repeat((byte)180, 160 * 90 * 4).ToArray();
@@ -631,6 +656,48 @@ public class WindowSmokeTests
                 Pump(250);
                 var managedDock = Assert.Single(app.Windows.OfType<DockWindow>().Where(window => window.IsVisible));
                 Assert.True(managedDock.IsVisible);
+                var dockHandle = new System.Windows.Interop.WindowInteropHelper(managedDock).Handle;
+                var oldMonitor = settings.DockMonitorId;
+                var oldEdge = settings.DockEdge;
+                var above = typeof(WindowManager).GetMethod("KeepDockAboveApplications", BindingFlags.Instance | BindingFlags.NonPublic)!;
+                var coveringApp = new Window { Title = "Maximized application regression check", WindowStyle = WindowStyle.None,
+                    ResizeMode = ResizeMode.CanResize, ShowActivated = false, ShowInTaskbar = false, Background = Brushes.SlateGray };
+                var displayScale = Ledge.Native.Interop.User32.GetDpiForSystem() / 96d;
+                foreach (var display in System.Windows.Forms.Screen.AllScreens)
+                {
+                    coveringApp.WindowState = WindowState.Normal;
+                    coveringApp.Left = display.WorkingArea.Left / displayScale;
+                    coveringApp.Top = display.WorkingArea.Top / displayScale;
+                    coveringApp.Width = display.WorkingArea.Width / displayScale;
+                    coveringApp.Height = display.WorkingArea.Height / displayScale;
+                    coveringApp.Show();
+                    coveringApp.WindowState = WindowState.Maximized;
+                    settings.DockMonitorId = display.DeviceName;
+                    foreach (var edge in new[] { DockEdge.Left, DockEdge.Right, DockEdge.Top })
+                    {
+                        settings.DockEdge = edge;
+                        Pump(750);
+                        Assert.True(Ledge.Native.Interop.User32.SetWindowPos(dockHandle, Ledge.Native.Interop.User32.HWND_NOTOPMOST,
+                            0, 0, 0, 0, Ledge.Native.Interop.User32.SWP_NOMOVE | Ledge.Native.Interop.User32.SWP_NOSIZE | Ledge.Native.Interop.User32.SWP_NOACTIVATE));
+                        var active = Ledge.Native.Interop.User32.GetForegroundWindow();
+                        above.Invoke(manager, null);
+                        Assert.Equal(active, Ledge.Native.Interop.User32.GetForegroundWindow());
+                        Assert.NotEqual(0, Ledge.Native.Interop.User32.GetWindowLongPtr(dockHandle, Ledge.Native.Interop.User32.GWL_EXSTYLE) & Ledge.Native.Interop.User32.WS_EX_TOPMOST);
+                        var predecessor = new System.Windows.Interop.WindowInteropHelper(coveringApp).Handle;
+                        var dockIsAbove = false;
+                        for (var i = 0; i < 4096 && predecessor != 0; i++)
+                        {
+                            predecessor = Ledge.Native.Interop.User32.GetWindow(predecessor, 3); // GW_HWNDPREV: walk toward the front.
+                            if (predecessor == dockHandle) { dockIsAbove = true; break; }
+                        }
+                        Assert.True(dockIsAbove, $"The {edge} dock must be in front of the maximized application on {display.DeviceName}.");
+                        Assert.True(managedDock.IsVisible);
+                    }
+                }
+                coveringApp.Close();
+                settings.DockMonitorId = oldMonitor;
+                settings.DockEdge = oldEdge;
+                Pump(750);
                 var dpi = Ledge.Native.Interop.User32.GetDpiForSystem() / 96d;
                 var offscreenLeft = MonitorCatalog.GetAvailable().Min(m => m.Left) / dpi - 300;
                 foreach (var edge in new[] { DockEdge.Left, DockEdge.Right, DockEdge.Top })
@@ -685,6 +752,8 @@ public class WindowSmokeTests
                 var hover = new RoutedEventArgs(TaskbarIcon.PreviewTrayToolTipOpenEvent);
                 trayIcon.RaiseEvent(hover);
                 Assert.True(hover.Handled);
+                Assert.Null(typeof(SystemTrayService).GetField("_contextMenu", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(tray));
+                trayIcon.RaiseEvent(new RoutedEventArgs(TaskbarIcon.TrayRightMouseUpEvent));
                 var hoverMenu = (ContextMenu)typeof(SystemTrayService).GetField("_contextMenu", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(tray)!;
                 Assert.True(hoverMenu.IsOpen);
                 Assert.Contains(hoverMenu.Items.OfType<MenuItem>(), item => Equals(item.Header, "Settings"));

@@ -11,6 +11,7 @@ public sealed class FullscreenDetector : IDisposable
     private WindowManager? _windowManager;
     private SettingsStore? _settingsStore;
     private bool? _dockSuppressed;
+    private nint _lastForeground;
 
     public FullscreenDetector()
     {
@@ -23,6 +24,7 @@ public sealed class FullscreenDetector : IDisposable
         _windowManager = windowManager;
         _settingsStore = settingsStore;
         _dockSuppressed = null;
+        _lastForeground = 0;
         _timer.Start();
     }
 
@@ -33,7 +35,13 @@ public sealed class FullscreenDetector : IDisposable
         var foreground = User32.GetForegroundWindow();
         // Recheck the same HWND: its size, monitor, or the dock's monitor can change.
         var suppressDock = IsFullscreen(foreground);
-        if (_dockSuppressed == suppressDock) return;
+        var foregroundChanged = foreground != _lastForeground;
+        _lastForeground = foreground;
+        if (_dockSuppressed == suppressDock)
+        {
+            if (!suppressDock && foregroundChanged) _windowManager.KeepDockAboveApplications();
+            return;
+        }
         _dockSuppressed = suppressDock;
         if (suppressDock)
         {
@@ -49,6 +57,8 @@ public sealed class FullscreenDetector : IDisposable
     {
         if (hwnd == nint.Zero) return false;
         if (IsDesktopShell(hwnd)) return false;
+        // Maximized custom-titlebar windows can cover the monitor with no WS_CAPTION.
+        if (User32.IsZoomed(hwnd)) return false;
         if (_settingsStore == null) return false;
 
         if (!User32.GetWindowRect(hwnd, out var rect)) return false;

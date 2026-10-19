@@ -173,6 +173,12 @@ public static class User32
     public static extern nint GetForegroundWindow();
 
     [DllImport("user32.dll")]
+    public static extern nint GetWindow(nint hWnd, uint command);
+
+    [DllImport("user32.dll")]
+    public static extern bool IsZoomed(nint hWnd);
+
+    [DllImport("user32.dll")]
     public static extern bool SetForegroundWindow(nint hWnd);
 
     [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]

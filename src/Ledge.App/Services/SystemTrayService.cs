@@ -31,7 +31,6 @@ public sealed class SystemTrayService : IDisposable
         _notifyIcon.PreviewTrayToolTipOpen += (_, e) =>
         {
             e.Handled = true;
-            ShowContextMenu();
         };
         _notifyIcon.TrayMouseDoubleClick += (_, _) => DeferTrayAction(() => _windowManager?.ShowLibrary());
         _notifyIcon.TrayRightMouseUp += (_, _) => ShowContextMenu();
