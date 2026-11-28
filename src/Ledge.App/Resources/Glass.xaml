@@ -1,0 +1,32 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:local="clr-namespace:Ledge.App.Controls">
+    <!-- One material per surface; nested controls share the tint, never another blur. -->
+    <CornerRadius x:Key="GlassCornerRadius">22</CornerRadius>
+    <Style x:Key="PopupSurface" TargetType="local:ContinuousSurface">
+        <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="CornerRadius" Value="{StaticResource GlassCornerRadius}"/>
+        <Setter Property="Elevation" Value="6"/>
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding Source={x:Static SystemParameters.HighContrast}}" Value="True">
+                <Setter Property="Background" Value="{DynamicResource {x:Static SystemColors.WindowBrushKey}}"/>
+                <Setter Property="BorderBrush" Value="{DynamicResource {x:Static SystemColors.WindowTextBrushKey}}"/>
+                <Setter Property="BorderThickness" Value="1"/>
+                <Setter Property="Elevation" Value="0"/>
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+    <Style x:Key="GlassSurface" TargetType="local:ContinuousSurface" BasedOn="{StaticResource PopupSurface}">
+        <Setter Property="Background" Value="{DynamicResource MaterialBrush}"/>
+        <Style.Triggers>
+            <MultiDataTrigger>
+                <MultiDataTrigger.Conditions>
+                    <Condition Binding="{Binding (local:GlassBackdrop.Active), RelativeSource={RelativeSource AncestorType=Window}}" Value="True"/>
+                    <Condition Binding="{Binding Source={x:Static SystemParameters.HighContrast}}" Value="False"/>
+                </MultiDataTrigger.Conditions>
+                <Setter Property="Background" Value="{DynamicResource GlassNativeBrush}"/>
+            </MultiDataTrigger>
+        </Style.Triggers>
+    </Style>
+</ResourceDictionary>

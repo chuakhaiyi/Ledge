@@ -24,17 +24,21 @@ public sealed partial class NoteDocumentBox : RichTextBox
         Document.PagePadding = new Thickness(0);
         Document.Resources.Add(typeof(Paragraph), new Style(typeof(Paragraph))
         { Setters = { new Setter(Block.MarginProperty, new Thickness(0)) } });
-        TextChanged += (_, _) =>
+        TextChanged += (_, e) =>
         {
-            foreach (var paragraph in Document.Blocks.OfType<Paragraph>())
-                foreach (var container in Leaves(paragraph.Inlines).OfType<InlineUIContainer>())
-                    if (container.Tag is NotePart part && container.Child is Grid host)
-                    {
-                        if (host.Children.Count == 0) host.Children.Add(part.AttachmentFile != null ? CreateAttachment(part) : CreateImage(part));
-                        if (host.Children[0] is Image image) WireImage(image);
-                        if (part.AttachmentFile != null && host.Children[0] is Button button) WireAttachment(button, container);
-                    }
-            WireLinks();
+            // WPF recreates inline controls during undo and redo. New inlines are wired at creation.
+            if (e.UndoAction is UndoAction.Undo or UndoAction.Redo)
+            {
+                foreach (var paragraph in Document.Blocks.OfType<Paragraph>())
+                    foreach (var container in Leaves(paragraph.Inlines).OfType<InlineUIContainer>())
+                        if (container.Tag is NotePart part && container.Child is Grid host)
+                        {
+                            if (host.Children.Count == 0) host.Children.Add(part.AttachmentFile != null ? CreateAttachment(part) : CreateImage(part));
+                            if (host.Children[0] is Image image) WireImage(image);
+                            if (part.AttachmentFile != null && host.Children[0] is Button button) WireAttachment(button, container);
+                        }
+                WireLinks();
+            }
             if (!_loading) ContentEdited?.Invoke();
         };
         SizeChanged += (_, _) =>

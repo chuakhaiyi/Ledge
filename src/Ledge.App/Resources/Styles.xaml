@@ -2,6 +2,10 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:local="clr-namespace:Ledge.App.Controls">
 
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="Glass.xaml"/>
+    </ResourceDictionary.MergedDictionaries>
+
     <Style x:Key="NoteAttachmentButton" TargetType="Button">
         <Setter Property="Background" Value="#10000000"/>
         <Setter Property="BorderBrush" Value="#28000000"/>
@@ -89,6 +93,7 @@
         </ControlTemplate></Setter.Value></Setter>
     </Style>
     <Style TargetType="Window">
+        <Setter Property="local:GlassBackdrop.Enabled" Value="True"/>
         <Setter Property="Icon" Value="/Ledge.App;component/assets/icon.ico"/>
         <Setter Property="TextOptions.TextFormattingMode" Value="Display"/>
         <Setter Property="UseLayoutRounding" Value="True"/>
@@ -204,7 +209,7 @@
         <Setter Property="FontFamily" Value="{StaticResource UIFont}"/>
         <Setter Property="FontSize" Value="13"/>
         <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
-        <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
+        <Setter Property="Background" Value="{DynamicResource GlassInputBrush}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="Padding" Value="12,8"/>
@@ -214,7 +219,7 @@
                     <local:ContinuousSurface Background="{TemplateBinding Background}"
                             BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="12"
+                            CornerRadius="{StaticResource GlassCornerRadius}"
                             Padding="0">
                         <ScrollViewer x:Name="PART_ContentHost"
                                       Padding="{TemplateBinding Padding}"
@@ -410,7 +415,7 @@
         <Setter Property="FontFamily" Value="{StaticResource UIFont}"/>
         <Setter Property="FontSize" Value="13"/>
         <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
-        <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
+        <Setter Property="Background" Value="{DynamicResource GlassInputBrush}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="Padding" Value="12,8"/>
@@ -419,7 +424,7 @@
                 <Grid>
                     <ToggleButton Focusable="False" IsChecked="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
                         <ToggleButton.Template><ControlTemplate TargetType="ToggleButton">
-                            <local:ContinuousSurface Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="12">
+                            <local:ContinuousSurface Style="{StaticResource GlassSurface}" Elevation="0" Background="{DynamicResource GlassInputBrush}">
                                 <Path Data="M0,0 L4,4 L8,0" Stroke="{DynamicResource SecondaryTextBrush}" StrokeThickness="1.5" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="12"/>
                             </local:ContinuousSurface>
                         </ControlTemplate></ToggleButton.Template>
@@ -427,7 +432,7 @@
                     <ContentPresenter Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}" ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}"
                         IsHitTestVisible="False" VerticalAlignment="Center" Margin="12,8,32,8"/>
                     <Popup x:Name="PART_Popup" IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom" AllowsTransparency="True" Focusable="False">
-                        <local:ContinuousSurface MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}" Background="{DynamicResource MaterialBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="16" Padding="6">
+                        <local:ContinuousSurface MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}" Style="{StaticResource PopupSurface}" Padding="6">
                             <ScrollViewer MaxHeight="240"><ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained"/></ScrollViewer>
                         </local:ContinuousSurface>
                     </Popup>
@@ -502,7 +507,7 @@
         <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
         <Setter Property="MinWidth" Value="216"/>
         <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ContextMenu">
-            <local:ContinuousSurface x:Name="MenuSurface" Background="{DynamicResource MaterialBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="18" Padding="6" Elevation="6">
+            <local:ContinuousSurface x:Name="MenuSurface" Style="{StaticResource PopupSurface}" Padding="6">
                 <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Cycle"/>
             </local:ContinuousSurface>
         </ControlTemplate></Setter.Value></Setter>

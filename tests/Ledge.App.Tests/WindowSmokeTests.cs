@@ -167,14 +167,21 @@ public class WindowSmokeTests
                 var combo = Descendants<ComboBox>(tabs).First(c => c.IsVisible);
                 combo.IsDropDownOpen = true;
                 settingsWindow.UpdateLayout();
-                Assert.True(((System.Windows.Controls.Primitives.Popup)combo.Template.FindName("PART_Popup", combo)).IsOpen);
+                var dropdown = (System.Windows.Controls.Primitives.Popup)combo.Template.FindName("PART_Popup", combo);
+                Assert.True(dropdown.IsOpen);
+                Assert.Equal(byte.MaxValue, ((SolidColorBrush)((ContinuousSurface)dropdown.Child).Background).Color.A);
                 combo.IsDropDownOpen = false;
                 combo.SelectedItem = DockEdge.Left;
                 Assert.Equal(DockEdge.Left, settings.DockEdge);
                 Capture(settingsWindow, "settings-light");
                 var dark = new ResourceDictionary { Source = new Uri("pack://application:,,,/Ledge.App;component/Resources/Colors.Dark.xaml") };
                 app.Resources.MergedDictionaries.Add(dark);
-                Assert.Equal(((SolidColorBrush)app.FindResource("BackgroundBrush")).Color, ((SolidColorBrush)settingsWindow.Background).Color);
+                Assert.Equal(((SolidColorBrush)app.FindResource(GlassBackdrop.GetActive(settingsWindow) ? "GlassNativeBrush" : "MaterialBrush")).Color,
+                    ((SolidColorBrush)Descendants<ContinuousSurface>(settingsWindow).First().Background).Color);
+                Assert.Equal((Color)app.FindResource("GlassBaseColor"), GlassBackdrop.GetTint(settingsWindow));
+                // Layered/unsupported windows retain their background; native Acrylic clears it.
+                Assert.True(((SolidColorBrush)settingsWindow.Background).Color.A == 0 ||
+                    ((SolidColorBrush)settingsWindow.Background).Color == ((SolidColorBrush)app.FindResource("BackgroundBrush")).Color);
                 Capture(settingsWindow, "settings-dark");
                 app.Resources.MergedDictionaries.Remove(dark);
                 settingsWindow.Close();

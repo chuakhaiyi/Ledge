@@ -249,10 +249,14 @@ public sealed partial class NoteDocumentBox
     private string? AskLabel(string current)
     {
         var input = new TextBox { Text = current, Margin = new Thickness(0, 8, 0, 16), MaxLength = 200 };
+        input.SetResourceReference(StyleProperty, "SearchBox");
         var save = new Button { Content = "Save", IsDefault = true, Padding = new Thickness(16, 6, 16, 6), HorizontalAlignment = HorizontalAlignment.Right };
+        save.SetResourceReference(StyleProperty, "PrimaryButton");
         var panel = new StackPanel { Margin = new Thickness(20), Children = { new TextBlock { Text = "Display name" }, input, save } };
+        var surface = new ContinuousSurface { Margin = new Thickness(12), Child = panel };
+        surface.SetResourceReference(StyleProperty, "GlassSurface");
         var dialog = new Window { Title = "Rename", Width = 360, SizeToContent = SizeToContent.Height, ResizeMode = ResizeMode.NoResize,
-            Owner = Window.GetWindow(this), WindowStartupLocation = WindowStartupLocation.CenterOwner, Content = panel, ShowInTaskbar = false };
+            Owner = Window.GetWindow(this), WindowStartupLocation = WindowStartupLocation.CenterOwner, Content = surface, ShowInTaskbar = false };
         dialog.SetResourceReference(BackgroundProperty, "BackgroundBrush");
         dialog.SetResourceReference(ForegroundProperty, "PrimaryTextBrush");
         save.Click += (_, _) => { if (!string.IsNullOrWhiteSpace(input.Text)) dialog.DialogResult = true; };

@@ -25,7 +25,7 @@ public sealed class SearchTextBlock : TextBlock
             if (!terms.Contains(match.Value)) continue;
             block.Inlines.Add(new Run(content[offset..match.Index]));
             var run = new Run(match.Value) { FontWeight = FontWeights.SemiBold };
-            run.SetResourceReference(ForegroundProperty, "AccentBrush");
+            run.SetResourceReference(ForegroundProperty, "AccentReadableBrush");
             block.Inlines.Add(run);
             offset = match.Index + match.Length;
         }

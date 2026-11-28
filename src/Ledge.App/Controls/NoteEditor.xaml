@@ -3,10 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:local="clr-namespace:Ledge.App.Controls">
 
-    <local:ContinuousSurface x:Name="ChromeSurface" Background="{DynamicResource MaterialBrush}"
-            CornerRadius="22" Elevation="12"
-            BorderBrush="{DynamicResource BorderBrush}"
-            BorderThickness="1">
+    <local:ContinuousSurface x:Name="ChromeSurface" Style="{StaticResource GlassSurface}">
         <Grid>
             <Grid.RowDefinitions>
                 <RowDefinition Height="44"/>
@@ -83,8 +80,8 @@
 
             <Popup x:Name="ColorPopup" PlacementTarget="{Binding ElementName=ColorButton}" Placement="Bottom"
                    StaysOpen="False" AllowsTransparency="True" Opened="ColorPopup_Opened" Closed="ColorPopup_Closed">
-                <local:ContinuousSurface x:Name="PaletteSurface" Background="{DynamicResource MaterialBrush}" BorderBrush="{DynamicResource BorderBrush}"
-                     BorderThickness="1" CornerRadius="20" Elevation="12" Margin="14" Padding="16" RenderTransformOrigin="0.75,0">
+                <local:ContinuousSurface x:Name="PaletteSurface" Style="{StaticResource PopupSurface}"
+                     Margin="14" Padding="16" RenderTransformOrigin="0.75,0">
                     <local:ContinuousSurface.RenderTransform><TranslateTransform x:Name="PaletteSlide"/></local:ContinuousSurface.RenderTransform>
                     <StackPanel KeyboardNavigation.TabNavigation="Cycle">
                         <TextBlock Text="Note color" Style="{StaticResource UIText}" FontSize="13" FontWeight="SemiBold" Margin="2,0,0,12"/>

@@ -61,10 +61,7 @@
             </Grid>
         </Border>
         <!-- Expanded dock view -->
-        <local:ContinuousSurface x:Name="ExpandedView" CornerRadius="22" Elevation="8" Margin="10" VerticalAlignment="Center"
-                Background="{DynamicResource MaterialBrush}"
-                BorderBrush="{DynamicResource BorderBrush}"
-                BorderThickness="1"
+        <local:ContinuousSurface x:Name="ExpandedView" Style="{StaticResource PopupSurface}" Margin="10" VerticalAlignment="Center"
                 Visibility="Collapsed">
             <local:ContinuousSurface.RenderTransform><TranslateTransform x:Name="PanelSlide"/></local:ContinuousSurface.RenderTransform>
             <Grid x:Name="ExpandedGrid">

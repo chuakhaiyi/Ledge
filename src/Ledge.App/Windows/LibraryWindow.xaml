@@ -3,6 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:local="clr-namespace:Ledge.App.Controls"
         xmlns:models="clr-namespace:Ledge.App.Windows"
+        local:GlassBackdrop.Enabled="True"
         Title="Ledge"
         Icon="/Ledge.App;component/assets/icon.ico"
         Width="760" Height="700"
@@ -32,7 +33,7 @@
         </DataTemplate>
     </Window.Resources>
 
-    <local:ContinuousSurface Margin="12" CornerRadius="28" Background="{DynamicResource SurfaceBrush}">
+    <local:ContinuousSurface Style="{StaticResource GlassSurface}" CornerRadius="0" Elevation="0" Padding="12">
     <Grid Margin="24">
         <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
         <DockPanel Margin="0,0,0,24">

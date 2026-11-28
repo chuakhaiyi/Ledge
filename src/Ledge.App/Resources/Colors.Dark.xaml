@@ -4,7 +4,7 @@
     <!-- Dark Mode Colors -->
     <Color x:Key="InkColor">#EEEDE9</Color>
     <Color x:Key="PaperColor">#202226</Color>
-    <Color x:Key="CopperColor">#B5642C</Color>
+    <Color x:Key="CopperColor">#A45423</Color>
     <Color x:Key="PineColor">#4B5A45</Color>
     <Color x:Key="AshColor">#8A8D91</Color>
     <Color x:Key="PaperHiColor">#2B2E35</Color>
@@ -23,6 +23,7 @@
     <SolidColorBrush x:Key="SurfaceBrush" Color="{StaticResource PaperHiColor}"/>
     <SolidColorBrush x:Key="PrimaryTextBrush" Color="{StaticResource InkColor}"/>
     <SolidColorBrush x:Key="SecondaryTextBrush" Color="#ADB0B7"/>
+    <SolidColorBrush x:Key="AccentReadableBrush" Color="#E4AD80"/>
     <SolidColorBrush x:Key="AccentBrush" Color="{StaticResource CopperColor}"/>
     <SolidColorBrush x:Key="SuccessBrush" Color="{StaticResource PineColor}"/>
     <SolidColorBrush x:Key="ScrollbarThumbBrush" Color="#3A3F46"/>
@@ -35,7 +36,10 @@
     <SolidColorBrush x:Key="ShadowBrush" Color="#000000" Opacity="0.45"/>
     <SolidColorBrush x:Key="MossNoteBrush" Color="{StaticResource MossColor}"/>
 
-    <SolidColorBrush x:Key="MaterialBrush" Color="#E62A2C31"/>
+    <Color x:Key="GlassBaseColor">#1B2029</Color>
+    <SolidColorBrush x:Key="GlassInputBrush" Color="#26101018"/>
+    <SolidColorBrush x:Key="GlassNativeBrush" Color="#300E1117"/>
+    <SolidColorBrush x:Key="MaterialBrush" Color="#F21B2029"/>
     <SolidColorBrush x:Key="CardEdgeBrush" Color="#22000000"/>
     <SolidColorBrush x:Key="MenuDividerBrush" Color="#686B72"/>
     <SolidColorBrush x:Key="DestructiveHoverBrush" Color="#553234"/>

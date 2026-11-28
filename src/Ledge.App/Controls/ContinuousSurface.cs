@@ -87,7 +87,7 @@ public class ContinuousSurface : Border
             dc.DrawLine(new Pen(new SolidColorBrush(Color.FromArgb(22, 255, 255, 255)), 1),
                 new Point(CornerRadius.TopLeft, .8), new Point(Math.Max(CornerRadius.TopLeft, ActualWidth - CornerRadius.TopRight), .8));
         }
-        if (Elevation > 0 && !PaperTexture && !SystemParameters.HighContrast)
+        if (Elevation > 0 && BorderThickness.Left > 0 && !PaperTexture && !SystemParameters.HighContrast)
             dc.DrawGeometry(null, new Pen(new LinearGradientBrush(Color.FromArgb(95, 255, 255, 255), Colors.Transparent, 90), 1), shape);
     }
 
