@@ -40,6 +40,10 @@ public class ContinuousSurface : Border
     public static readonly DependencyProperty PaperTextureProperty = DependencyProperty.Register(
         nameof(PaperTexture), typeof(bool), typeof(ContinuousSurface), new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsRender));
     public bool PaperTexture { get => (bool)GetValue(PaperTextureProperty); set => SetValue(PaperTextureProperty, value); }
+    /// <summary>A theme pattern drawn over the background (Paper fibres, Midnight stars); null draws nothing.</summary>
+    public static readonly DependencyProperty DecorationProperty = DependencyProperty.Register(
+        nameof(Decoration), typeof(Brush), typeof(ContinuousSurface), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
+    public Brush? Decoration { get => (Brush?)GetValue(DecorationProperty); set => SetValue(DecorationProperty, value); }
 
     public static Geometry Outline(Rect rect, double radius)
     {
@@ -80,6 +84,7 @@ public class ContinuousSurface : Border
             }
         }
         dc.DrawGeometry(Background, BorderBrush == null ? null : new Pen(BorderBrush, Math.Max(BorderThickness.Left, BorderThickness.Top)), shape);
+        if (Decoration != null && !SystemParameters.HighContrast) dc.DrawGeometry(Decoration, null, shape);
         if (PaperTexture && !SystemParameters.HighContrast && ActualWidth > 2 && ActualHeight > 2)
         {
             // Share a frozen tile so grain stays stable during resizing, without masks or bitmap assets.

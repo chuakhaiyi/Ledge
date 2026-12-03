@@ -58,7 +58,7 @@ public partial class DockTab : UserControl
         ContextMenu = AppMenus.NoteActions(() =>
         {
             if (Note != null) App.GetService<WindowManager>().DeleteNote(Note);
-        });
+        }, () => Note);
         Margin = new Thickness(0, 5, 0, 5);
         Unloaded += (_, _) => FreezeSlide();
     }
@@ -76,6 +76,7 @@ public partial class DockTab : UserControl
             tab.HeaderWord.Foreground = tab.BodyText.Foreground = tab.PeekWord.Foreground = ink;
         }
         var lines = note.Text.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        if (note.IsSealed) lines = ["Locked note", "Click and type the password to open"];
         tab.HeaderWord.Text = lines.FirstOrDefault() ?? "Empty note";
         tab.PeekWord.Text = tab.HeaderWord.Text;
         tab.BodyText.Text = lines.Length > 1 ? string.Join(" ", lines.Skip(1)) : "Click to edit";

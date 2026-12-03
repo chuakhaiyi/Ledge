@@ -9,14 +9,20 @@ public sealed class ThemeManager : IDisposable
     private SettingsStore? _settingsStore;
     private ResourceDictionary? _lightDict;
     private ResourceDictionary? _darkDict;
+    private readonly Dictionary<AppTheme, ResourceDictionary> _proDicts = new();
+    private ResourceDictionary? _customDict;
+    private static readonly Uri LightUri = new("pack://application:,,,/Ledge.App;component/Resources/Colors.Light.xaml", UriKind.Absolute);
+    private static readonly Uri DarkUri = new("pack://application:,,,/Ledge.App;component/Resources/Colors.Dark.xaml", UriKind.Absolute);
 
     public void Initialize(SettingsStore settingsStore)
     {
         _settingsStore = settingsStore;
         _settingsStore.PropertyChanged += OnSettingsChanged;
 
-        _lightDict = new ResourceDictionary { Source = new Uri("pack://application:,,,/Ledge.App;component/Resources/Colors.Light.xaml", UriKind.Absolute) };
-        _darkDict = new ResourceDictionary { Source = new Uri("pack://application:,,,/Ledge.App;component/Resources/Colors.Dark.xaml", UriKind.Absolute) };
+        _lightDict = new ResourceDictionary { Source = LightUri };
+        _darkDict = new ResourceDictionary { Source = DarkUri };
+        foreach (var pro in new[] { AppTheme.Midnight, AppTheme.Paper })
+            _proDicts[pro] = new ResourceDictionary { Source = new Uri($"pack://application:,,,/Ledge.App;component/Resources/Colors.{pro}.xaml", UriKind.Absolute) };
 
         ApplyTheme(_settingsStore.Theme);
         SystemParameters.StaticPropertyChanged += OnSystemThemeChanged;
@@ -24,7 +30,7 @@ public sealed class ThemeManager : IDisposable
 
     private void OnSettingsChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(SettingsStore.Theme))
+        if (e.PropertyName is nameof(SettingsStore.Theme) or nameof(SettingsStore.IsPro) or nameof(SettingsStore.CustomThemeBackground))
         {
             ApplyTheme(_settingsStore!.Theme);
         }
@@ -45,10 +51,24 @@ public sealed class ThemeManager : IDisposable
 
         dicts.Remove(_lightDict!);
         dicts.Remove(_darkDict!);
+        foreach (var pro in _proDicts.Values) dicts.Remove(pro);
+        if (_customDict != null) dicts.Remove(_customDict);
+        _customDict = null;
 
+        // Pro themes fall back to the system theme if Pro is no longer active.
+        if (SettingsStore.IsProTheme(theme) && _settingsStore?.IsPro != true) theme = AppTheme.System;
         var effectiveTheme = theme == AppTheme.System ? GetSystemTheme() : theme;
 
-        if (effectiveTheme == AppTheme.Dark)
+        if (effectiveTheme == AppTheme.Custom)
+        {
+            _customDict = CustomPalette.Build(_settingsStore!, LightUri, DarkUri);
+            dicts.Add(_customDict);
+        }
+        else if (_proDicts.TryGetValue(effectiveTheme, out var proDict))
+        {
+            dicts.Add(proDict);
+        }
+        else if (effectiveTheme == AppTheme.Dark)
         {
             dicts.Add(_darkDict!);
         }

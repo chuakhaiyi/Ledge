@@ -11,6 +11,9 @@ public record NotePosition(double X, double Y, double Width, double Height)
 public sealed record NotePart(string Text = "", string? ImageFile = null, double Width = 240,
     string? Link = null, string? AttachmentFile = null);
 
+/// <summary>Encrypted text and pictures of a password-locked note (AES-GCM; key from PBKDF2 of the note's password).</summary>
+public sealed record NoteLock(string Salt, string Nonce, string Cipher);
+
 public record Note
 {
     public required string Id { get; init; }
@@ -24,6 +27,14 @@ public record Note
     public DateTime CreatedAt { get; init; } = DateTime.UtcNow;
     public DateTime ModifiedAt { get; set; } = DateTime.UtcNow;
     public NotePosition? Position { get; set; }
+    public string[]? Tags { get; init; }
+    /// <summary>UTC time at which the note pops up; cleared once shown.</summary>
+    public DateTime? ReminderAt { get; init; }
+    /// <summary>Set when the note is password-locked. While locked and closed, Text is empty and Content is null.</summary>
+    public NoteLock? Lock { get; init; }
+    /// <summary>In memory only: the locked note's password was entered, so Text and Content hold the readable note.</summary>
+    [JsonIgnore] public bool Unsealed { get; init; }
+    [JsonIgnore] public bool IsSealed => Lock != null && !Unsealed;
 
     public Note WithText(string text) => this with { Text = text, Content = null, ModifiedAt = DateTime.UtcNow };
     public Note WithColor(string color) => this with { Color = color, ModifiedAt = DateTime.UtcNow };

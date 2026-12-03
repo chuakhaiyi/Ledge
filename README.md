@@ -15,9 +15,6 @@
   <a href="https://github.com/chuakhaiyi/Ledge/releases">
     <img src="https://img.shields.io/github/v/release/chuakhaiyi/Ledge?style=for-the-badge" alt="Latest Release"/>
   </a>
-  <a href="LICENSE">
-    <img src="https://img.shields.io/badge/License-MIT-green?style=for-the-badge" alt="MIT License"/>
-  </a>
   <a href="https://dotnet.microsoft.com/en-us/download/dotnet/10.0">
     <img src="https://img.shields.io/badge/.NET-10.0-purple?style=for-the-badge" alt=".NET 10.0"/>
   </a>
@@ -29,7 +26,6 @@
 
 | Feature | Description |
 |---------|-------------|
-| **Offline Smart Search** | Find English notes by meaning, with original excerpts and keyword fallback. The model is bundled; no account, Python or network connection is needed. |
 | **Edge Dock** | Notes live as a compact stack at the screen edge (left or right). 20px collapsed, expands on hover. |
 | **Hover to Peek** | Hover near the edge → word preview. Hover a specific tab → full note preview. |
 | **Click to Open** | Click any tab → opens as a draggable, resizable floating window. |
@@ -38,10 +34,27 @@
 | **Pin & Archive** | Pin important notes (always visible, copper dot). Archive to hide without deleting. |
 | **10-Second Undo** | Delete a note? You have 10 seconds to undo via toast notification or `Ctrl+Z`. |
 | **Light/Dark Mode** | Follows Windows theme automatically, or force Light/Dark in settings. |
-| **Zero Network** | No accounts, no cloud, no telemetry, no update checks. Your notes never leave your PC. |
-| **Portable Mode** | Store data next to the `.exe` — carry it on a USB stick. |
+| **Private by Design** | No accounts, no cloud, no telemetry, no update checks. Your notes never leave your PC. The only network calls are the Ledge Pro licence checks (licence key and PC name only). |
 | **Fullscreen Aware** | Dock auto-hides during games/fullscreen apps, reappears when you return. |
 | **Windows Installer** | Per-user installation, Start Menu shortcut, optional startup, and uninstall. No .NET runtime required. |
+
+---
+
+## Ledge Pro
+
+Ledge is free. A one-time **Ledge Pro** upgrade adds:
+
+| Pro feature | What it does |
+|-------------|--------------|
+| **Daily backups** | A copy of your notes every day, last 30 days kept. Settings → Pro → *Restore from a backup*. |
+| **Version history** | Right-click a note → *Version history…* to see and restore earlier text. A version is kept each time you return to a note after a short break. |
+| **Reminders** | Right-click a note → *Remind me…*. The note pops up at that time (or the next time Ledge starts, if the PC was off). |
+| **Tags** | Right-click a note → *Tags…*. Filter All Notes by tag, or search `#tag`. |
+| **Password-locked notes** | Right-click a note → *Lock with password…*. The text is encrypted (AES-256-GCM, key from PBKDF2-SHA256). **A forgotten password cannot be recovered.** Pictures and attached files are not encrypted. |
+| **Custom colours & themes** | Any note colour, picked by eye (*Custom colour…* in the colour palette), the Midnight and Paper themes, and a Custom theme you design yourself (Settings → Appearance). |
+| **Portable mode** | Keep notes next to `Ledge.exe` on a USB stick. Free for anyone who already used it before Pro. |
+
+**Buying and activating:** buy from the link in Settings → Pro, then paste the licence key from the email into *Enter licence key*. Ledge checks the key once online and then works offline; it re-checks about once a week when online, and a refunded key turns Pro off. *Remove Pro from this PC* frees the key for another PC. If Pro ends, nothing is lost: locked notes still open with their passwords and existing tags, reminders and colours stay.
 
 ---
 
@@ -94,8 +107,9 @@ Double-click the tray icon to open All Notes. Settings shares this window; indiv
 | Tab | Options |
 |-----|---------|
 | **General** | Start with Windows, Portable mode, Dock edge (Left/Right/Top) |
-| **Appearance** | Theme (System/Light/Dark), Show dock only on hover |
+| **Appearance** | Theme (System/Light/Dark; Pro: Midnight with a starry sky, Paper with a paper texture, and Custom to design your own), Show dock only on hover |
 | **Hotkeys** | Rebind all 4 hotkeys (shows "Taken" if conflict) |
+| **Pro** | Licence status, buy/activate/remove Pro, backups (restore, open folder) |
 | **Advanced** | Open data folder, Reset to defaults |
 
 ---
@@ -108,7 +122,7 @@ Double-click the tray icon to open All Notes. Settings shares this window; indiv
 | **Portable** | Next to `Ledge.exe` (entire folder is self-contained) |
 
 - **Format**: JSON, human-readable, no database
-- **Backup**: `store.json.bak` kept as one-step safety net
+- **Backup**: `store.json.bak` kept as one-step safety net; Pro adds daily copies in `backups\` (30 days) and per-note versions in `history\`
 - **Atomic writes**: Temp file → rename, never corrupts on crash
 - **Portable**: Copy the folder anywhere, runs on any Windows 10/11 PC
 
@@ -119,7 +133,7 @@ Double-click the tray icon to open All Notes. Settings shares this window; indiv
 ### Prerequisites
 - [.NET 10 SDK](https://dotnet.microsoft.com/en-us/download/dotnet/10.0)
 - Windows 10/11 (for WPF)
-- Release packaging: Python 3.11, Visual Studio C++ build tools (x64 redistributable CRT), and Inno Setup 6.
+- Release packaging: Inno Setup 6.
 
 ### Build
 ```powershell
@@ -129,12 +143,8 @@ dotnet build Ledge.sln --configuration Release
 ```
 
 ### Build the installer
-Prepare the pinned model once on the build machine, then build the installer. Python is **not** shipped to users.
+Before the first release, put your Lemon Squeezy product ID and checkout link in `src/Ledge.Core/Services/ProLicense.cs` (`ProductId`, `CheckoutUrl`). The build refuses to package a release while `ProductId` is 0, because any Lemon Squeezy key would then unlock Pro. For a local test build only, add `-AllowUnconfiguredPro`.
 ```powershell
-python -m venv artifacts/search-env
-artifacts/search-env/Scripts/python -m pip install torch==2.7.0 --index-url https://download.pytorch.org/whl/cpu
-artifacts/search-env/Scripts/python -m pip install -r evaluation/search/requirements.txt
-.\build\prepare-search.ps1 -Python artifacts/search-env/Scripts/python.exe
 dotnet test Ledge.sln -c Release
 .\build\installer.ps1
 ```
@@ -144,15 +154,7 @@ Output: `artifacts/installer/Ledge-Setup.exe` and its SHA256 checksum. The insta
 ```powershell
 .\build\publish.ps1 -OutputDir artifacts/app
 ```
-Output: `artifacts/installer/Ledge-Portable-win-x64.zip`. Extract the **whole folder**: `Ledge.exe` alone does not include the search model or app-local C++ DLLs. The install-free ZIP uses the usual AppData note store by default.
-
-### Search in 2.0.1
-
-Open All Notes and describe what you remember. **Smart** combines semantic similarity with keyword ranking; **Keywords** searches without loading the model. Results include archived notes, retain their original text, and open the current note with Enter or a double-click. Exact identifiers are prioritized.
-
-Settings → Search can disable Smart search or rebuild its disposable cache. An unavailable model produces keyword matches with a Retry action. The worker starts only when needed and exits after 60 seconds idle or when All Notes closes. Notes remain in `store.json`; the installed search cache lives under `%LOCALAPPDATA%\Ledge\Search` and can be deleted safely.
-
-English retrieval is evaluated up to 2,000 notes / 10,000 passages. Larger collections keep keyword search. No chatbot, OCR, multilingual quality guarantee or cloud service is included. See [evaluation and measured limitations](evaluation/search/README.md).
+Output: `artifacts/installer/Ledge-Portable-win-x64.zip`. The install-free ZIP uses the usual AppData note store by default.
 
 ---
 
@@ -163,7 +165,6 @@ Ledge/
 ├── src/
 │   ├── Ledge.Core/       # Domain logic, models, persistence
 │   ├── Ledge.App/        # WPF UI, windows, controls, services
-│   ├── Ledge.Search/     # On-demand CPU ONNX worker and disposable index
 │   └── Ledge.Native/     # Win32 P/Invoke (hotkeys, window styles)
 ├── tests/
 ├── build/
@@ -173,11 +174,10 @@ Ledge/
 ├── assets/
 │   └── icon.ico
 ├── .github/workflows/    # CI/CD
-├── Ledge.sln
-└── LICENSE
+└── Ledge.sln
 ```
 
-**Tech Stack**: WPF on .NET 10, C#, Win32 P/Invoke, JSON persistence, CPU ONNX Runtime
+**Tech Stack**: WPF on .NET 10, C#, Win32 P/Invoke, JSON persistence
 
 ---
 
@@ -188,7 +188,7 @@ Ledge/
 | "I need a quick note but don't want to open an app" | `Ctrl+Alt+N` → type → `Esc` |
 | "My taskbar is cluttered with Notepad windows" | No taskbar entry, no Alt+Tab entry |
 | "I accidentally close notes and lose them" | 10-second undo on every delete |
-| "I don't want my notes in the cloud" | 100% local, zero network calls |
+| "I don't want my notes in the cloud" | 100% local; the only network call is the Pro licence check |
 | "Dark mode flashes white when I open notes" | Follows system theme instantly |
 | "I want to carry my notes on a USB" | Portable mode — copy folder, run anywhere |
 
@@ -208,7 +208,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
 
 ## License
 
-[MIT License](LICENSE) — free for personal and commercial use.
+Copyright © 2026 Ledge. All rights reserved. Ledge is proprietary software: you may not copy, modify, redistribute or resell it without written permission.
 
 ---
 

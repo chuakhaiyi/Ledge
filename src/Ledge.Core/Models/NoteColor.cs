@@ -34,7 +34,7 @@ public sealed class NoteColorValueConverter : JsonConverter<string>
     public override void Write(Utf8JsonWriter writer, string value, JsonSerializerOptions options)
         => writer.WriteStringValue(NoteColorExtensions.IsPresetName(value)
             ? NoteColorExtensions.Presets.First(p => string.Equals(p.Name, value, StringComparison.OrdinalIgnoreCase)).Name
-            : nameof(NoteColor.Moss));
+            : NoteColorExtensions.IsHex(value) ? value.ToUpperInvariant() : nameof(NoteColor.Moss));
 }
 
 public static class NoteColorExtensions

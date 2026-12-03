@@ -12,7 +12,6 @@ using System.IO;
 using Ledge.App.Services;
 using Ledge.Core.Services;
 using Ledge.Core.Models;
-using Ledge.Search;
 
 public partial class LibraryWindow : Window
 {
@@ -26,12 +25,13 @@ public partial class LibraryWindow : Window
     private string _currentSearch = "";
     private NoteSortMode _sortMode = NoteSortMode.ModifiedDesc;
     private bool _showArchived = false;
+    private string? _tagFilter;
+    private bool _updatingTags;
     private readonly DispatcherTimer _previewTimer = new() { Interval = TimeSpan.FromMilliseconds(350) };
-    private readonly SearchClient _searchClient;
     private readonly Ledge.App.Controls.SettingsPanel _settingsPanel;
     private CancellationTokenSource? _searchCancellation;
     private int _searchGeneration;
-    private bool _closed, _searchInteracting, _smartFailed;
+    private bool _closed, _searchInteracting;
     private SearchHit[]? _pendingResults;
     private SearchDocument[] _requestedDocuments = [];
 
@@ -48,31 +48,25 @@ public partial class LibraryWindow : Window
         }
     }
 
-    public LibraryWindow(NoteStore noteStore, SettingsStore settingsStore, SearchClient? searchClient = null)
+    public LibraryWindow(NoteStore noteStore, SettingsStore settingsStore)
     {
         _noteStore = noteStore;
         _settingsStore = settingsStore;
         InitializeComponent();
+        Ledge.App.Controls.WindowCaption.Apply(this, captionHeight: 62, resizable: true);
+        CaptionHost.Content = Ledge.App.Controls.WindowCaption.Buttons(this);
         _settingsPanel = new Ledge.App.Controls.SettingsPanel(settingsStore);
         SettingsHost.Content = _settingsPanel;
-        var storeIdentity = SemanticIndex.Hash(Path.GetFullPath(settingsStore.DataPath).ToUpperInvariant());
-        var cacheRoot = settingsStore.PortableMode ? Path.Combine(Path.GetDirectoryName(settingsStore.DataPath)!, "Search")
-            : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Ledge", "Search");
-        _searchClient = searchClient ?? new SearchClient(Environment.ProcessPath!, Path.Combine(AppContext.BaseDirectory, "models", "search"), Path.Combine(cacheRoot, storeIdentity, "index.json"));
         ConfigureList(SearchResults);
         SearchResults.PreviewKeyDown += (_, _) => _searchInteracting = true;
         SearchResults.PreviewMouseDown += (_, _) => _searchInteracting = true;
-        _settingsPanel.RebuildSearchRequested += RebuildSearch;
-        _settingsStore.PropertyChanged += OnSearchSettingsChanged;
-        UpdateSearchMode();
 
         _noteStore.PropertyChanged += OnNotesChanged;
         _previewTimer.Tick += (_, _) => { _previewTimer.Stop(); RefreshList(); };
         Closed += (_, _) =>
         {
             _closed = true; _previewTimer.Stop(); _searchCancellation?.Cancel(); _searchCancellation?.Dispose();
-            _searchClient.Dispose(); _noteStore.PropertyChanged -= OnNotesChanged;
-            _settingsStore.PropertyChanged -= OnSearchSettingsChanged; _settingsPanel.RebuildSearchRequested -= RebuildSearch;
+            _noteStore.PropertyChanged -= OnNotesChanged;
         };
     }
 
@@ -91,12 +85,16 @@ public partial class LibraryWindow : Window
                     if (valid.Length != rows.Length) SearchResults.ItemsSource = valid;
                     foreach (var row in SearchResults.Items.OfType<NoteRow>()) row.Update(current[row.Note.Id]);
                 }
-                if (notes.Count != _requestedDocuments.Length || notes.Any(n => !_requestedDocuments.Any(d => d.Id == n.Id && d.Text == n.Text))) QueueSearch(750);
+                // Dictionary lookups keep each keystroke linear; nested scans lagged typing with large libraries.
+                var requested = _requestedDocuments.ToDictionary(d => d.Id, d => d.Text);
+                if (notes.Count != requested.Count || notes.Any(n => !requested.TryGetValue(n.Id, out var text) || text != SearchText(n))) QueueSearch(750);
                 return;
             }
-            var immediate = notes.Count != _allRows.Count || notes.Any(n => !_allRows.Any(r => r.Note.Id == n.Id && r.Note.Color == n.Color && r.Note.Pinned == n.Pinned && r.Note.Archived == n.Archived));
+            var shown = RowsById();
+            var immediate = notes.Count != shown.Count || notes.Any(n => !shown.TryGetValue(n.Id, out var r) || r.Note.Color != n.Color || r.Note.Pinned != n.Pinned || r.Note.Archived != n.Archived
+                || !ReferenceEquals(r.Note.Tags, n.Tags) || r.Note.ReminderAt != n.ReminderAt || r.Note.IsSealed != n.IsSealed);
             if (immediate) { _previewTimer.Stop(); RefreshList(); }
-            else if (notes.Any(n => _allRows.Any(r => r.Note.Id == n.Id && r.Note.Text != n.Text)))
+            else if (notes.Any(n => shown.TryGetValue(n.Id, out var r) && r.Note.Text != n.Text))
             { _previewTimer.Stop(); _previewTimer.Start(); }
         });
     }
@@ -142,10 +140,11 @@ public partial class LibraryWindow : Window
     {
         if (_currentSearch.Length > 0) { QueueSearch(250); return; }
         var notes = _noteStore.Notes;
-        var sameSections = notes.Count == _allRows.Count && notes.All(n => _allRows.Any(r => r.Note.Id == n.Id && r.Note.Pinned == n.Pinned && r.Note.Archived == n.Archived));
+        var shown = RowsById();
+        var sameSections = notes.Count == shown.Count && notes.All(n => shown.TryGetValue(n.Id, out var r) && r.Note.Pinned == n.Pinned && r.Note.Archived == n.Archived);
         if (sameSections && _notesView != null && string.IsNullOrEmpty(_currentSearch))
         {
-            foreach (var row in _allRows) row.Update(notes.Single(n => n.Id == row.Note.Id));
+            foreach (var note in notes) shown[note.Id].Update(note);
             _pinnedView?.Refresh(); _notesView.Refresh(); _archivedView?.Refresh();
             return;
         }
@@ -155,9 +154,36 @@ public partial class LibraryWindow : Window
         {
             _allRows.Add(new NoteRow(note));
         }
+        UpdateTagChoices();
 
         BuildViews();
         BuildUI();
+    }
+
+    private void UpdateTagChoices()
+    {
+        var tags = _noteStore.Notes.SelectMany(n => n.Tags ?? []).Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase).ToList();
+        if (_tagFilter != null && !tags.Contains(_tagFilter, StringComparer.OrdinalIgnoreCase)) _tagFilter = null;
+        _updatingTags = true;
+        TagComboBox.ItemsSource = new[] { "All tags" }.Concat(tags.Select(t => "#" + t)).ToList();
+        TagComboBox.SelectedIndex = _tagFilter == null ? 0 : tags.FindIndex(t => t.Equals(_tagFilter, StringComparison.OrdinalIgnoreCase)) + 1;
+        TagComboBox.Visibility = tags.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        _updatingTags = false;
+    }
+
+    private void TagComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_updatingTags || TagComboBox.SelectedItem is not string choice) return;
+        _tagFilter = TagComboBox.SelectedIndex <= 0 ? null : choice.TrimStart('#');
+        BuildViews();
+        BuildUI();
+    }
+
+    private Dictionary<string, NoteRow> RowsById()
+    {
+        var rows = new Dictionary<string, NoteRow>(_allRows.Count);
+        foreach (var row in _allRows) rows.TryAdd(row.Note.Id, row);
+        return rows;
     }
 
     private void BuildViews()
@@ -173,9 +199,11 @@ public partial class LibraryWindow : Window
 
     private void ApplyFilterAndSort(ICollectionView view)
     {
-        view.Filter = string.IsNullOrEmpty(_currentSearch)
+        var tag = _tagFilter;
+        view.Filter = string.IsNullOrEmpty(_currentSearch) && tag == null
             ? null
-            : o => o is NoteRow row && row.Note.Text.ToLowerInvariant().Contains(_currentSearch);
+            : o => o is NoteRow row && row.Note.Text.ToLowerInvariant().Contains(_currentSearch)
+                && (tag == null || row.Note.Tags?.Contains(tag, StringComparer.OrdinalIgnoreCase) == true);
 
         view.SortDescriptions.Clear();
         switch (_sortMode)
@@ -200,11 +228,12 @@ public partial class LibraryWindow : Window
         _sectionLists.Clear();
         _sectionLists.Add(SearchResults);
         NotesPanel.Children.Clear();
-        if (_allRows.Count == 0 || !_allRows.Any(r => r.Note.Text.ToLowerInvariant().Contains(_currentSearch)))
+        var anyShown = new[] { _pinnedView, _notesView, _archivedView }.Any(v => v?.Cast<NoteRow>().Any() == true);
+        if (_allRows.Count == 0 || !anyShown)
         {
             NotesPanel.Children.Add(new TextBlock
             {
-                Text = _allRows.Count == 0 ? "No notes yet. Create a note to get started." : "No notes match your search.",
+                Text = _allRows.Count == 0 ? "No notes yet. Create a note to get started." : _tagFilter != null ? $"No notes tagged #{_tagFilter}." : "No notes match your search.",
                 Style = (Style)FindResource("SecondaryText"),
                 Margin = new Thickness(0, 24, 0, 0)
             });
@@ -300,22 +329,24 @@ public partial class LibraryWindow : Window
         listView.ContextMenuOpening += (_, e) =>
         {
             if (listView.SelectedItem is not NoteRow row) { e.Handled = true; return; }
-            listView.ContextMenu.ItemsSource = new object[]
-            {
+            object[] items =
+            [
                 new MenuItem { Header = row.Note.Pinned ? "Unpin" : "Pin", Command = new RelayCommand(() => TogglePin(listView)) },
                 new MenuItem { Header = row.Note.Archived ? "Restore" : "Archive", Command = new RelayCommand(() => ToggleArchive(listView)) },
                 new MenuItem { Header = "Export…", Command = new RelayCommand(() => ExportNote(row)) },
                 new MenuItem { Header = "Copy text", Command = new RelayCommand(() => CopyText(listView)) },
                 new Separator(),
+                .. Ledge.App.Controls.AppMenus.ProNoteItems(() => _noteStore.Notes.FirstOrDefault(n => n.Id == row.Note.Id), () => this),
+                new Separator(),
                 new MenuItem { Header = "Delete", Tag = "Destructive", Command = new RelayCommand(() => DeleteNote(listView)) }
-            };
+            ];
+            listView.ContextMenu.ItemsSource = items;
         };
 
     }
 
     private void SearchBox_SearchTextChanged(string query)
     {
-        if (_searchClient == null) return;
         _currentSearch = query?.Trim() ?? "";
         _searchInteracting = false;
         foreach (var list in _sectionLists) list.SelectedItem = null;
@@ -326,29 +357,6 @@ public partial class LibraryWindow : Window
         if (_currentSearch.Length == 0) RefreshList();
     }
 
-    private void UpdateSearchMode()
-    {
-        SmartMode.IsEnabled = _settingsStore.SmartSearchEnabled;
-        SmartMode.IsChecked = _settingsStore.SmartSearchEnabled && _settingsStore.UseSmartSearch;
-        KeywordMode.IsChecked = SmartMode.IsChecked != true;
-    }
-
-    private void OnSearchSettingsChanged(object? sender, PropertyChangedEventArgs e)
-    {
-        if (e.PropertyName is not (nameof(SettingsStore.UseSmartSearch) or nameof(SettingsStore.SmartSearchEnabled))) return;
-        UpdateSearchMode();
-        _smartFailed = false;
-        if (!_settingsStore.SmartSearchEnabled) _searchClient.Stop();
-        _searchInteracting = false;
-        QueueSearch(0);
-    }
-
-    private void SearchMode_Click(object sender, RoutedEventArgs e)
-    {
-        _settingsStore.UseSmartSearch = sender == SmartMode;
-        UpdateSearchMode();
-    }
-
     private void SearchBox_PreviewKeyDown(object sender, KeyEventArgs e)
     {
         if (e.Key == Key.Enter) { _searchInteracting = false; QueueSearch(0); e.Handled = true; }
@@ -356,82 +364,38 @@ public partial class LibraryWindow : Window
         { _searchInteracting = true; SearchResults.SelectedIndex = 0; SearchResults.Focus(); e.Handled = true; }
     }
 
-    private void RetrySearch_Click(object sender, RoutedEventArgs e) { _smartFailed = false; QueueSearch(0); }
     private void ApplySearch_Click(object sender, RoutedEventArgs e)
     {
         _searchInteracting = false;
         if (_pendingResults is { } hits) ShowResults(hits);
     }
 
-    private void RebuildSearch()
-    {
-        _settingsStore.SmartSearchEnabled = true;
-        _smartFailed = false;
-        QueueSearch(0, rebuild: true);
-    }
-
-    private void QueueSearch(int delay, bool rebuild = false)
+    private void QueueSearch(int delay)
     {
         _searchCancellation?.Cancel();
         _searchCancellation?.Dispose();
         _searchCancellation = new CancellationTokenSource();
         var generation = ++_searchGeneration;
         _pendingResults = null;
-        ApplySearchButton.Visibility = RetrySearchButton.Visibility = Visibility.Collapsed;
+        ApplySearchButton.Visibility = Visibility.Collapsed;
         if (_closed) return;
-        if (_currentSearch.Length == 0 && !rebuild)
-        { SearchResults.ItemsSource = null; SearchStatus.Text = "English · on this PC"; return; }
-        _requestedDocuments = _noteStore.Notes.Select(n => new SearchDocument(n.Id, n.Text)).ToArray();
-        _ = RunSearchAsync(_requestedDocuments, _currentSearch, generation, delay, rebuild, _searchCancellation.Token);
+        if (_currentSearch.Length == 0)
+        { SearchResults.ItemsSource = null; SearchStatus.Text = ""; return; }
+        _requestedDocuments = _noteStore.Notes.Select(n => new SearchDocument(n.Id, SearchText(n))).ToArray();
+        _ = RunSearchAsync(_requestedDocuments, _currentSearch, generation, delay, _searchCancellation.Token);
     }
 
-    private async Task RunSearchAsync(SearchDocument[] documents, string query, int generation, int delay, bool rebuild, CancellationToken cancellation)
+    private async Task RunSearchAsync(SearchDocument[] documents, string query, int generation, int delay, CancellationToken cancellation)
     {
         try
         {
             await Task.Delay(delay, cancellation);
             var keyword = await Task.Run(() => KeywordSearch.Rank(documents, query), cancellation);
             if (_closed || generation != _searchGeneration) return;
-            if (!rebuild) ShowResults(keyword.Take(20).ToArray());
-            var smart = rebuild || (_settingsStore.SmartSearchEnabled && _settingsStore.UseSmartSearch);
-            if (!smart || _smartFailed || query.Length > 2048)
-            {
-                SearchStatus.Text = _smartFailed ? "Smart unavailable · keyword matches" : keyword.Length == 0 ? "No keyword matches" : "Keywords · relevance";
-                RetrySearchButton.Visibility = _smartFailed ? Visibility.Visible : Visibility.Collapsed;
-                return;
-            }
-            SearchStatus.Text = "Preparing Smart search…";
-            var progress = new Progress<(int Done, int Total)>(p =>
-            {
-                if (_closed || generation != _searchGeneration) return;
-                SearchStatus.Text = $"Preparing notes · {p.Done}/{p.Total}";
-                if (rebuild) _settingsPanel.SetSearchStatus(SearchStatus.Text);
-            });
-            var response = await Task.Run(() => _searchClient.SearchAsync(documents, query, rebuild, progress, cancellation), cancellation);
-            if (_closed || generation != _searchGeneration) return;
-            _smartFailed = response.Kind != "done";
-            RetrySearchButton.Visibility = _smartFailed ? Visibility.Visible : Visibility.Collapsed;
-            if (_smartFailed)
-            {
-                SearchStatus.Text = response.Status ?? "Smart unavailable · keyword matches";
-                if (rebuild) _settingsPanel.SetSearchStatus(SearchStatus.Text);
-                return;
-            }
-            var semantic = response.Hits ?? [];
-            var hits = KeywordSearch.Fuse(semantic.Length > 0 ? keyword : keyword.Where(h => h.Literal).ToArray(), semantic);
-            SearchStatus.Text = hits.Length == 0 && query.Length > 0 ? "No close matches · try Keywords or different words" : response.Status;
-            if (rebuild) _settingsPanel.SetSearchStatus("Search index rebuilt. All notes remain unchanged.");
-            if (query.Length > 0) ShowResults(hits);
+            ShowResults(keyword.Take(20).ToArray());
+            SearchStatus.Text = keyword.Length == 0 ? "No matches" : "";
         }
         catch (OperationCanceledException) { }
-        catch (ObjectDisposedException) when (_closed) { }
-        catch (Exception e) when (e is IOException or InvalidOperationException or ArgumentException)
-        {
-            if (_closed || generation != _searchGeneration) return;
-            _smartFailed = true;
-            SearchStatus.Text = "Smart unavailable · keyword search remains available";
-            RetrySearchButton.Visibility = Visibility.Visible;
-        }
     }
 
     private void ShowResults(SearchHit[] hits)
@@ -466,6 +430,8 @@ public partial class LibraryWindow : Window
         windowManager.CreateNewNote();
     }
 
+    private static string SearchText(Note note) => note.Tags is { Length: > 0 } ? note.Text + "\n" + NoteTags.Format(note.Tags) : note.Text;
+
     private void OpenNote(Note note)
     {
         var windowManager = App.GetService<WindowManager>();
@@ -476,8 +442,8 @@ public partial class LibraryWindow : Window
     {
         if (listView.SelectedItem is NoteRow row)
         {
-            var current = _noteStore.Notes.Single(n => n.Id == row.Note.Id);
-            _noteStore.Update(current with { Pinned = !current.Pinned });
+            if (_noteStore.Notes.FirstOrDefault(n => n.Id == row.Note.Id) is { } current)
+                _noteStore.Update(current with { Pinned = !current.Pinned });
         }
     }
 
@@ -485,14 +451,9 @@ public partial class LibraryWindow : Window
     {
         if (listView.SelectedItem is NoteRow row)
         {
-            if (row.Note.Archived)
-            {
-                _noteStore.Unarchive(_noteStore.Notes.Single(n => n.Id == row.Note.Id));
-            }
-            else
-            {
-                _noteStore.Archive(_noteStore.Notes.Single(n => n.Id == row.Note.Id));
-            }
+            if (_noteStore.Notes.FirstOrDefault(n => n.Id == row.Note.Id) is not { } current) return;
+            if (current.Archived) _noteStore.Unarchive(current);
+            else _noteStore.Archive(current);
         }
     }
 
@@ -500,15 +461,24 @@ public partial class LibraryWindow : Window
     {
         if (listView.SelectedItem is NoteRow row)
         {
-            _noteStore.Delete(row.Note);
+            // Same path as the dock: closes the note's window (so typing is not lost) and offers Undo.
+            App.GetService<WindowManager>().DeleteNote(row.Note);
         }
+    }
+
+    private bool RefuseSealed(Note note)
+    {
+        if (!note.IsSealed) return false;
+        MessageBox.Show(this, "This note is locked. Open it with its password first.", "Ledge", MessageBoxButton.OK, MessageBoxImage.Information);
+        return true;
     }
 
     private void CopyText(ListView listView)
     {
         if (listView.SelectedItem is NoteRow row)
         {
-            Clipboard.SetText(_noteStore.Notes.Single(n => n.Id == row.Note.Id).Text);
+            if (_noteStore.Notes.FirstOrDefault(n => n.Id == row.Note.Id) is { } note && !RefuseSealed(note))
+                Ledge.App.Controls.AppMenus.TryCopy(note.Text);
         }
     }
 
@@ -524,7 +494,7 @@ public partial class LibraryWindow : Window
 private void ExportNote(NoteRow row)
     {
         var note = _noteStore.Notes.FirstOrDefault(n => n.Id == row.Note.Id);
-        if (note == null) return;
+        if (note == null || RefuseSealed(note)) return;
         var dialog = new Microsoft.Win32.SaveFileDialog
         {
             Filter = "Text files (*.txt)|*.txt|JSON files (*.json)|*.json",
@@ -594,8 +564,11 @@ public sealed class NoteRow : INotifyPropertyChanged
     public event PropertyChangedEventHandler? PropertyChanged;
 
     public Note Note { get; private set; }
-    public string PreviewText => Note.Text.Split('\n')[0].TrimEnd('\r');
-    public string MetaText => $"{Note.Color.DisplayName()} · {GetRelativeTime(Note.ModifiedAt)}";
+    public string PreviewText => Note.IsSealed ? "Locked note" : Note.Text.Split('\n')[0].TrimEnd('\r');
+    public string MetaText => $"{Note.Color.DisplayName()} · {GetRelativeTime(Note.ModifiedAt)}"
+        + (Note.Lock != null ? " · Locked" : "")
+        + (Note.ReminderAt is { } at ? $" · Reminder {at.ToLocalTime():ddd d MMM, h:mm tt}" : "")
+        + (Note.Tags is { Length: > 0 } ? " · " + NoteTags.Format(Note.Tags) : "");
     public string ColorBrush => Note.Color.ToHex();
     private readonly string _excerpt = "";
     public string Excerpt

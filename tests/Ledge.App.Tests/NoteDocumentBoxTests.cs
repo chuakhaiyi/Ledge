@@ -8,6 +8,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using Ledge.App.Controls;
 using Ledge.App.Services;
+using Ledge.Core.Models;
 using Xunit;
 
 public class NoteDocumentBoxTests
@@ -102,6 +103,43 @@ public class NoteDocumentBoxTests
             }
             catch (Exception ex) { failure = ex; }
             finally { if (Directory.Exists(directory)) Directory.Delete(directory, true); }
+        });
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.Start();
+        Assert.True(thread.Join(TimeSpan.FromSeconds(20)));
+        Assert.Null(failure);
+    }
+
+    [Fact]
+    public void CaretPositionsCountImagesAndLineBreaks()
+    {
+        Exception? failure = null;
+        var thread = new Thread(() =>
+        {
+            try
+            {
+                var box = new NoteDocumentBox();
+                box.LoadContent([new NotePart("- a"), new NotePart(ImageFile: "missing.png"), new NotePart("- b")]);
+                Assert.Equal("- a￼- b", box.Text);
+                box.CaretIndex = box.Text.Length;
+                Assert.Equal(box.Text.Length, box.CaretIndex);
+                box.CaretIndex = 4;
+                Assert.Equal(4, box.CaretIndex);
+                box.Select(4, 3);
+                Assert.Equal("- b", box.SelectedText);
+
+                var paragraph = box.Document.Blocks.OfType<Paragraph>().Single();
+                paragraph.Inlines.Clear();
+                paragraph.Inlines.Add(new Run("one"));
+                paragraph.Inlines.Add(new LineBreak());
+                paragraph.Inlines.Add(new Run("two"));
+                Assert.Equal("one\ntwo", box.Text);
+                box.CaretIndex = box.Text.Length;
+                Assert.Equal(box.Text.Length, box.CaretIndex);
+                box.Select(4, 3);
+                Assert.Equal("two", box.SelectedText);
+            }
+            catch (Exception ex) { failure = ex; }
         });
         thread.SetApartmentState(ApartmentState.STA);
         thread.Start();

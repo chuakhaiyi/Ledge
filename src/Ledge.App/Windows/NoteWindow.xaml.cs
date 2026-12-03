@@ -27,6 +27,7 @@ public partial class NoteWindow : Window
             new PropertyMetadata(null));
 
     public event Action? DeleteRequested;
+    public bool IsClosing => _closeStarted || _closed;
 
     public Note? Note
     {
@@ -41,7 +42,7 @@ public partial class NoteWindow : Window
         Note = note;
         InitializeComponent();
         Editor.ConfigureTypography(settingsStore);
-        NoteRoot.ContextMenu = Ledge.App.Controls.AppMenus.NoteActions(Editor_DeleteRequested);
+        NoteRoot.ContextMenu = Ledge.App.Controls.AppMenus.NoteActions(Editor_DeleteRequested, () => Note);
         _noteStore.PropertyChanged += OnNotesChanged;
 
         if (note.Position != null)
@@ -115,8 +116,10 @@ public partial class NoteWindow : Window
     {
         if (msg == User32.WM_NCHITTEST)
         {
-            var x = (short)(lParam.ToInt32() & 0xFFFF);
-            var y = (short)(lParam.ToInt32() >> 16);
+            // lParam is zero-extended on 64-bit; ToInt32 overflows for negative (left/upper monitor) coordinates.
+            var packed = unchecked((int)(long)lParam);
+            var x = (short)(packed & 0xFFFF);
+            var y = (short)(packed >> 16);
             var pt = new Point(x, y);
             pt = PointFromScreen(pt);
 

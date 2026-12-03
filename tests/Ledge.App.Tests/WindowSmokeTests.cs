@@ -36,7 +36,6 @@ public class WindowSmokeTests
                 var settings = new SettingsStore(persistence, Settings.Default);
                 using var store = new NoteStore(persistence);
                 VerifySearch(app, directory);
-                if (Environment.GetEnvironmentVariable("LEDGE_SEARCH_MEMORY") == "1") { app.Shutdown(); return; }
                 var displaySettings = new SettingsStore(new FilePersistence(Settings.Default, Path.Combine(directory, "display-check")), Settings.Default);
                 using (var detector = new FullscreenDetector())
                 {
@@ -120,6 +119,25 @@ public class WindowSmokeTests
                     gallery.Close();
                     app.Resources.MergedDictionaries.Remove(resources);
                 }
+                {
+                    // An empty top dock shows its marker at the screen edge, and opening it keeps the pointer on the panel.
+                    var emptyPersistence = new FilePersistence(Settings.Default, Path.Combine(directory, "empty-dock"));
+                    using var emptyStore = new NoteStore(emptyPersistence);
+                    var emptySettings = new SettingsStore(emptyPersistence, Settings.Default with { DockEdge = DockEdge.Top });
+                    var emptyDock = new DockWindow(emptyStore, emptySettings);
+                    emptyDock.Show();
+                    Pump(300);
+                    var mark = (FrameworkElement)emptyDock.FindName("CollapsedEmptyMark");
+                    Assert.True(mark.IsVisible);
+                    var markBounds = mark.TransformToAncestor(emptyDock).TransformBounds(new Rect(mark.RenderSize));
+                    Assert.InRange(markBounds.Top, 0, 1);
+                    emptyDock.Expand();
+                    Pump(600);
+                    var expanded = (FrameworkElement)emptyDock.FindName("ExpandedView");
+                    var hit = emptyDock.InputHitTest(new Point(markBounds.X + markBounds.Width / 2, markBounds.Bottom - 2)) as DependencyObject;
+                    Assert.True(hit != null && (hit == expanded || expanded.IsAncestorOf(hit)), "The opened panel must cover the marker the pointer just clicked.");
+                    emptyDock.Close();
+                }
                 var deleted = store.Add("Undo countdown test");
                 store.Delete(deleted);
                 var toast = new ToastNotificationWindow(() => store.UndoRemaining) { Message = "Deleted. 10s to undo." };
@@ -174,6 +192,23 @@ public class WindowSmokeTests
                 combo.SelectedItem = DockEdge.Left;
                 Assert.Equal(DockEdge.Left, settings.DockEdge);
                 Capture(settingsWindow, "settings-light");
+                // Ledge draws its own title bar buttons instead of the Windows ones.
+                Assert.NotNull(System.Windows.Shell.WindowChrome.GetWindowChrome(settingsWindow));
+                Assert.Equal(new[] { "Minimise", "Maximise", "Close" },
+                    Descendants<Button>(settingsWindow).Select(System.Windows.Automation.AutomationProperties.GetName).Where(n => n is "Minimise" or "Maximise" or "Close").ToArray());
+                ScreenCapture(settingsWindow, "screen-library");
+                tabs.SelectedIndex = 1;
+                ScreenCapture(settingsWindow, "screen-settings-appearance");
+                tabs.SelectedIndex = 3;
+                ScreenCapture(settingsWindow, "screen-settings-pro");
+                tabs.SelectedIndex = 0;
+                settingsWindow.Dispatcher.BeginInvoke(new Action(() =>
+                {
+                    var upgrade = app.Windows.OfType<Window>().Single(w => w.Title == "Ledge Pro");
+                    ScreenCapture(upgrade, "screen-pro-upgrade");
+                    upgrade.Close();
+                }), System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+                Assert.False(Dialogs.RequirePro(settingsWindow, ProFeature.Reminders));
                 var dark = new ResourceDictionary { Source = new Uri("pack://application:,,,/Ledge.App;component/Resources/Colors.Dark.xaml") };
                 app.Resources.MergedDictionaries.Add(dark);
                 Assert.Equal(((SolidColorBrush)app.FindResource(GlassBackdrop.GetActive(settingsWindow) ? "GlassNativeBrush" : "MaterialBrush")).Color,
@@ -183,6 +218,7 @@ public class WindowSmokeTests
                 Assert.True(((SolidColorBrush)settingsWindow.Background).Color.A == 0 ||
                     ((SolidColorBrush)settingsWindow.Background).Color == ((SolidColorBrush)app.FindResource("BackgroundBrush")).Color);
                 Capture(settingsWindow, "settings-dark");
+                ScreenCapture(settingsWindow, "screen-library-dark");
                 app.Resources.MergedDictionaries.Remove(dark);
                 settingsWindow.Close();
                 settingsWindow = new LibraryWindow(store, settings);
@@ -195,6 +231,9 @@ public class WindowSmokeTests
                 dock.Show();
                 var noteWindow = new NoteWindow(note, store, settings);
                 noteWindow.Show();
+                // A pointer on a monitor left of/above the primary has negative coordinates; this used to crash the app.
+                var hitTestPoint = unchecked((nint)(long)(uint)(((ushort)(short)-50 << 16) | (ushort)(short)-30));
+                User32SendMessage(new System.Windows.Interop.WindowInteropHelper(noteWindow).Handle, 0x0084, 0, hitTestPoint);
                 var editor = Descendants<NoteEditor>(noteWindow).Single();
                 var text = Descendants<NoteDocumentBox>(editor).Single();
                 var beforeImages = text.Text;
@@ -214,7 +253,7 @@ public class WindowSmokeTests
                     {
                         var rename = app.Windows.OfType<Window>().Single(w => w.Title == "Rename");
                         Descendants<TextBox>(rename).Single().Text = label;
-                        Descendants<Button>(rename).Single().RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                        Descendants<Button>(rename).Single(b => b.IsDefault).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                     }));
                     ((MenuItem)menu.Items[index]).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
                 }
@@ -796,6 +835,22 @@ public class WindowSmokeTests
                 Pump(350); // Includes the popup's closing animation before checking cleanup.
                 Assert.False(hideMenu.IsOpen); // No focus/deactivation or WPF capture event required.
                 Assert.Equal((nint)0, (nint)hookField.GetValue(tray)!);
+                // Pressing an item in a menu opened from the hidden-icons flyout closes that flyout and moves the
+                // foreground before the click lands; the menu must stay open so the item still runs.
+                typeof(SystemTrayService).GetMethod("ShowContextMenu", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(tray, null);
+                var flyoutMenu = (ContextMenu)typeof(SystemTrayService).GetField("_contextMenu", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(tray)!;
+                Pump(100);
+                Assert.True(Ledge.Native.Interop.User32.GetWindowRect(((System.Windows.Interop.HwndSource)PresentationSource.FromVisual(flyoutMenu)).Handle, out var flyoutBounds));
+                var checkForeground = typeof(SystemTrayService).GetMethod("CheckForegroundChange", BindingFlags.Instance | BindingFlags.NonPublic)!;
+                var otherApp = new System.Windows.Interop.WindowInteropHelper(managedDock).Handle;
+                var baseline = (nint)checkForeground.Invoke(tray, new object[] { flyoutMenu, (nint)1, otherApp,
+                    new Ledge.Native.Interop.User32.POINT { X = flyoutBounds.Left + 5, Y = flyoutBounds.Top + 5 } })!;
+                Assert.True(flyoutMenu.IsOpen, "A press on the menu must not close it before the item's click arrives.");
+                Assert.Equal(otherApp, baseline);
+                checkForeground.Invoke(tray, new object[] { flyoutMenu, (nint)1, otherApp,
+                    new Ledge.Native.Interop.User32.POINT { X = flyoutBounds.Left - 50, Y = flyoutBounds.Top } });
+                Assert.False(flyoutMenu.IsOpen, "Switching to another app away from the menu still closes it.");
+                Pump(350);
                 typeof(SystemTrayService).GetMethod("ShowContextMenu", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(tray, null);
                 hideMenu = (ContextMenu)typeof(SystemTrayService).GetField("_contextMenu", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(tray)!;
                 var outsideClick = new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left)
@@ -866,7 +921,7 @@ public class WindowSmokeTests
         }) { IsBackground = true };
         thread.SetApartmentState(ApartmentState.STA);
         thread.Start();
-        Assert.True(thread.Join(TimeSpan.FromSeconds(Environment.GetEnvironmentVariable("LEDGE_SEARCH_MEMORY") == "1" ? 420 : 120)), "UI construction or shutdown hung.");
+        Assert.True(thread.Join(TimeSpan.FromSeconds(180)), "UI construction or shutdown hung."); // screenshot runs (LEDGE_CAPTURE_DIR) take longer
         Assert.Null(failure);
     }
 
@@ -886,6 +941,9 @@ public class WindowSmokeTests
         var labelCenter = label.TransformToAncestor(ancestor).Transform(new Point(0, label.ActualHeight / 2)).Y;
         Assert.InRange(Math.Abs(dotCenter - labelCenter), 0, 1);
     }
+
+    [System.Runtime.InteropServices.DllImport("user32.dll", EntryPoint = "SendMessageW")]
+    private static extern nint User32SendMessage(nint hwnd, int message, nint wParam, nint lParam);
 
     private static void Pump(int milliseconds = 600)
     {
@@ -939,26 +997,23 @@ public class WindowSmokeTests
     private static void VerifySearch(Application app, string directory)
     {
         var persistence = new FilePersistence(Settings.Default, Path.Combine(directory, "search"));
-        var settings = new SettingsStore(persistence, Settings.Default with { UseSmartSearch = false });
+        var settings = new SettingsStore(persistence, Settings.Default);
         using var store = new NoteStore(persistence);
         var interview = store.Add("Recruiter call checklist\nReview the job description, rehearse examples of teamwork and prepare questions about the role.");
         var invoice = store.Add("Invoice INV-2026-118\nAsk accounts about the overdue invoice.");
         store.Archive(invoice);
-        var modelFolder = Environment.GetEnvironmentVariable("LEDGE_MODEL_DIR");
-        var appExe = Environment.GetEnvironmentVariable("LEDGE_APP_EXE");
-        var client = new Ledge.Search.SearchClient(appExe ?? "missing-search-worker.exe", modelFolder ?? "missing-model", Path.Combine(directory, "search-index.json"));
-        var window = new LibraryWindow(store, settings, client);
+        var window = new LibraryWindow(store, settings);
         window.Show();
         Pump(300);
-        Assert.Null(client.ProcessId);
         var search = (Ledge.App.Controls.SearchBox)window.FindName("SearchBox");
         var results = (ListView)window.FindName("SearchResults");
         search.SearchText = "INV-2026-118";
         Pump(750);
+        // Search runs in the background; on a busy machine the first results can take longer.
+        for (var wait = 0; wait < 30 && !results.Items.OfType<NoteRow>().Any(); wait++) Pump(100);
         Assert.Equal(invoice.Id, Assert.Single(results.Items.OfType<NoteRow>()).Note.Id);
         Assert.Contains("Archived", ((NoteRow)results.Items[0]).SearchMetaText);
         Assert.Contains("INV-2026-118", ((NoteRow)results.Items[0]).PreviewText + ((NoteRow)results.Items[0]).Excerpt);
-        Assert.Null(client.ProcessId);
         search.SearchText = "invoice";
         search.SearchText = "teamwork";
         Pump(750);
@@ -970,57 +1025,110 @@ public class WindowSmokeTests
         store.UndoDelete();
         Pump(1000);
         Assert.Equal(interview.Id, Assert.Single(results.Items.OfType<NoteRow>()).Note.Id);
-        var memoryCheck = Environment.GetEnvironmentVariable("LEDGE_SEARCH_MEMORY") == "1";
-        if (memoryCheck)
+        search.SearchText = "zzzz-no-such-word";
+        Pump(750);
+        Assert.Empty(results.Items);
+        Assert.Equal("No matches", ((TextBlock)window.FindName("SearchStatus")).Text);
+
+        // Pro: tags filter the list and are searchable, locked notes show no text, Pro menu items are offered.
+        search.SearchText = "";
+        Pump(300);
+        var tagged = store.Notes.First(n => n.Id == interview.Id);
+        store.SetTags(tagged, ["jobs"]);
+        var secret = store.Add("my secret plan");
+        store.LockNote(secret, "pw1234");
+        store.Relock(secret.Id);
+        Pump(500);
+        var tagBox = (ComboBox)window.FindName("TagComboBox");
+        Assert.Equal(Visibility.Visible, tagBox.Visibility);
+        tagBox.SelectedIndex = 1;
+        Pump(200);
+        var shownRows = Descendants<ListView>((DependencyObject)window.FindName("NotesPanel")).SelectMany(l => l.Items.OfType<NoteRow>()).ToList();
+        Assert.Equal(interview.Id, Assert.Single(shownRows).Note.Id);
+        tagBox.SelectedIndex = 0;
+        Pump(200);
+        var lockedRow = Descendants<ListView>((DependencyObject)window.FindName("NotesPanel")).SelectMany(l => l.Items.OfType<NoteRow>()).Single(r => r.Note.Id == secret.Id);
+        Assert.Equal("Locked note", lockedRow.PreviewText);
+        search.SearchText = "#jobs";
+        Pump(750);
+        Assert.Equal(interview.Id, Assert.Single(results.Items.OfType<NoteRow>()).Note.Id);
+        search.SearchText = "secret";
+        Pump(750);
+        Assert.Empty(results.Items);
+        var proItems = Ledge.App.Controls.AppMenus.ProNoteItems(() => store.Notes.First(n => n.Id == secret.Id), () => window).OfType<MenuItem>().ToList();
+        Assert.Equal(4, proItems.Count);
+        Assert.Contains(proItems, i => (string)i.Header == "Remove password…");
+        Assert.Contains(proItems, i => i.InputGestureText == "Pro");
+        foreach (var theme in new[] { "Midnight", "Paper" })
         {
-            for (var i = 0; i < 5; i++)
-            {
-                var noteWindow = new NoteWindow(interview, store, settings);
-                noteWindow.Show(); Pump(100); noteWindow.Close();
-            }
-            var dock = new DockWindow(store, settings);
-            dock.Show();
-            foreach (var edge in new[] { DockEdge.Left, DockEdge.Top, DockEdge.Right }) { settings.DockEdge = edge; Pump(600); }
-            dock.Close();
-            Pump(2000);
+            var colors = new ResourceDictionary { Source = new Uri($"pack://application:,,,/Ledge.App;component/Resources/Colors.{theme}.xaml") };
+            Assert.IsType<SolidColorBrush>(colors["PrimaryTextBrush"]);
+            app.Resources.MergedDictionaries.Add(colors);
+            Capture(window, "library-theme-" + theme);
+            app.Resources.MergedDictionaries.Remove(colors);
         }
-        using var parent = System.Diagnostics.Process.GetCurrentProcess();
-        parent.Refresh();
-        var baselinePrivate = parent.PrivateMemorySize64;
-        var baselineWorking = parent.WorkingSet64;
-        settings.UseSmartSearch = true;
-        search.SearchText = "things to prepare before an interview";
-        for (var i = 0; i < 80 && !((TextBlock)window.FindName("SearchStatus")).Text.Contains("offline") && ((Button)window.FindName("RetrySearchButton")).Visibility != Visibility.Visible; i++) Pump(100);
-        if (modelFolder != null && appExe != null)
+
+        // Paper and Midnight draw their own pattern on window backgrounds; Light and Dark draw none.
+        foreach (var (theme, patterned) in new[] { ("Light", false), ("Dark", false), ("Paper", true), ("Midnight", true) })
         {
-            Assert.Contains(results.Items.OfType<NoteRow>(), r => r.Note.Id == interview.Id);
-            Assert.Contains("offline", ((TextBlock)window.FindName("SearchStatus")).Text);
-            foreach (var theme in new[] { "Light", "Dark" })
+            var colors = new ResourceDictionary { Source = new Uri($"pack://application:,,,/Ledge.App;component/Resources/Colors.{theme}.xaml") };
+            app.Resources.MergedDictionaries.Add(colors);
+            window.UpdateLayout();
+            Assert.Equal(patterned, Descendants<ContinuousSurface>(window).First().Decoration != null);
+            if (patterned && Environment.GetEnvironmentVariable("LEDGE_CAPTURE_DIR") != null)
             {
-                var resources = new ResourceDictionary { Source = new Uri($"pack://application:,,,/Ledge.App;component/Resources/Colors.{theme}.xaml") };
-                app.Resources.MergedDictionaries.Add(resources);
-                Capture(window, "semantic-search-" + theme);
-                app.Resources.MergedDictionaries.Remove(resources);
+                // The same view with a note selected, then Settings > Appearance, to check boxes stay visible on the pattern.
+                search.SearchText = "";
+                Pump(300);
+                var notesList = Descendants<ListView>(window).First(l => l.IsVisible && l.Items.Count > 0);
+                notesList.SelectedIndex = 0;
+                ScreenCapture(window, "screen-theme-" + theme);
+                var settingsNavigation = (RadioButton)window.FindName("SettingsNavigation");
+                settingsNavigation.IsChecked = true;
+                settingsNavigation.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+                Pump(200);
+                Descendants<TabControl>(window).First(t => t.IsVisible).SelectedIndex = 1;
+                ScreenCapture(window, "screen-settings-" + theme);
+                var notesNavigation = (RadioButton)window.FindName("NotesNavigation");
+                notesNavigation.IsChecked = true;
+                notesNavigation.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+                Pump(200);
             }
-            Assert.NotNull(client.ProcessId);
-            settings.SmartSearchEnabled = false;
-            Pump(100);
-            Assert.Null(client.ProcessId);
-            if (memoryCheck)
-            {
-                for (var second = 0; second < 300; second++) Pump(1000);
-                parent.Refresh();
-                var measurement = new { baseline_private_mib = baselinePrivate / 1048576d, after_private_mib = parent.PrivateMemorySize64 / 1048576d,
-                    baseline_working_set_mib = baselineWorking / 1048576d, after_working_set_mib = parent.WorkingSet64 / 1048576d,
-                    private_delta_mib = (parent.PrivateMemorySize64 - baselinePrivate) / 1048576d, idle_seconds = 300,
-                    note_windows_opened_and_closed = 5, dock_edges = 3, forced_gc = false, host = "WPF test host, warmed keyword baseline" };
-                File.WriteAllText(Environment.GetEnvironmentVariable("LEDGE_MEMORY_REPORT")!, System.Text.Json.JsonSerializer.Serialize(measurement, new System.Text.Json.JsonSerializerOptions { WriteIndented = true }));
-                Assert.True(parent.PrivateMemorySize64 - baselinePrivate < 10 * 1048576, "Parent retained more than 10 MiB after Smart search idle");
-            }
+            app.Resources.MergedDictionaries.Remove(colors);
         }
-        else Assert.Equal(Visibility.Visible, ((Button)window.FindName("RetrySearchButton")).Visibility);
+
+        // The colour picker turns what you drag into the colour you see, and back again.
+        var sample = Color.FromRgb(0xF4, 0xA2, 0x61);
+        var (hue, saturation, value) = ColorPicker.ToHsv(sample);
+        Assert.Equal(sample, ColorPicker.FromHsv(hue, saturation, value));
+        // Custom themes stay readable whatever colours are picked.
+        foreach (var accent in new[] { Colors.Yellow, Colors.White, Color.FromRgb(0x2F, 0x6F, 0x8F) })
+        {
+            Assert.True(CustomPalette.Contrast(Colors.White, CustomPalette.ButtonSafe(accent)) >= 3);
+            foreach (var background in new[] { Colors.White, Colors.Black, Color.FromRgb(0x80, 0x80, 0x80) })
+                Assert.True(CustomPalette.Contrast(CustomPalette.Readable(CustomPalette.ButtonSafe(accent), background), background) >= 4.5);
+        }
+
+        void CaptureDialog(string title, string name, Action show)
+        {
+            window.Dispatcher.BeginInvoke(new Action(() =>
+            {
+                var dialog = app.Windows.OfType<Window>().Last(w => w.Title == title && w.IsVisible);
+                ScreenCapture(dialog, name);
+                dialog.Close();
+            }), DispatcherPriority.ApplicationIdle);
+            show();
+        }
+        CaptureDialog("Colour", "screen-colour-picker", () => Assert.Null(Dialogs.CustomColor(window, "Butter")));
+        CaptureDialog("Custom theme", "screen-custom-theme", () => Assert.Null(Dialogs.CustomTheme(window, "#1B2433", "#C2872E", ThemeTexture.Stars)));
+        CaptureDialog("Version history", "screen-version-history", () => Assert.Null(Dialogs.VersionHistory(window, new[]
+        {
+            new NoteVersion(DateTime.UtcNow.AddMinutes(-40), "Shopping list\n- milk\n- eggs", null),
+            new NoteVersion(DateTime.UtcNow.AddDays(-1), "Shopping list\n- milk", null),
+        })));
+        CaptureDialog("Version history", "screen-locked-history", () =>
+            Dialogs.Info(window, "Version history", "Locked notes do not keep earlier versions, because those copies would not be encrypted."));
         window.Close();
-        Assert.Null(client.ProcessId);
     }
 
     private static void Capture(FrameworkElement window, string name, bool settle = true)
@@ -1032,6 +1140,45 @@ public class WindowSmokeTests
         Directory.CreateDirectory(directory);
         SaveSnapshot(Snapshot(window), Path.Combine(directory, name + ".png"));
     }
+
+    /// <summary>Grabs the window as it really looks on screen, including the glass and the title bar, which RenderTargetBitmap cannot see.</summary>
+    private static void ScreenCapture(Window window, string name)
+    {
+        var directory = Environment.GetEnvironmentVariable("LEDGE_CAPTURE_DIR");
+        if (directory == null) return;
+        Directory.CreateDirectory(directory);
+        var wasTopmost = window.Topmost;
+        window.Topmost = true; // other windows on the desktop must not cover the grab
+        Pump(400);
+        var handle = new System.Windows.Interop.WindowInteropHelper(window).Handle;
+        var oldAwareness = SetThreadDpiAwarenessContext(-4); // real pixels, whatever the display scaling
+        GetWindowRect(handle, out var rect);
+        var screen = GetDC(0);
+        var memory = CreateCompatibleDC(screen);
+        var bitmap = CreateCompatibleBitmap(screen, rect.Right - rect.Left, rect.Bottom - rect.Top);
+        var previous = SelectObject(memory, bitmap);
+        BitBlt(memory, 0, 0, rect.Right - rect.Left, rect.Bottom - rect.Top, screen, rect.Left, rect.Top, 0x00CC0020 | 0x40000000);
+        SelectObject(memory, previous);
+        SetThreadDpiAwarenessContext(oldAwareness);
+        window.Topmost = wasTopmost;
+        var source = System.Windows.Interop.Imaging.CreateBitmapSourceFromHBitmap(bitmap, 0, Int32Rect.Empty, BitmapSizeOptions.FromEmptyOptions());
+        DeleteObject(bitmap);
+        DeleteDC(memory);
+        ReleaseDC(0, screen);
+        SaveSnapshot(source, Path.Combine(directory, name + ".png"));
+    }
+
+    private struct NativeRect { public int Left, Top, Right, Bottom; }
+    [System.Runtime.InteropServices.DllImport("user32.dll")] private static extern bool GetWindowRect(nint hwnd, out NativeRect rect);
+    [System.Runtime.InteropServices.DllImport("user32.dll")] private static extern nint GetDC(nint hwnd);
+    [System.Runtime.InteropServices.DllImport("user32.dll")] private static extern nint SetThreadDpiAwarenessContext(nint context);
+    [System.Runtime.InteropServices.DllImport("user32.dll")] private static extern int ReleaseDC(nint hwnd, nint dc);
+    [System.Runtime.InteropServices.DllImport("gdi32.dll")] private static extern nint CreateCompatibleDC(nint dc);
+    [System.Runtime.InteropServices.DllImport("gdi32.dll")] private static extern nint CreateCompatibleBitmap(nint dc, int width, int height);
+    [System.Runtime.InteropServices.DllImport("gdi32.dll")] private static extern nint SelectObject(nint dc, nint item);
+    [System.Runtime.InteropServices.DllImport("gdi32.dll")] private static extern bool BitBlt(nint dest, int x, int y, int width, int height, nint source, int sx, int sy, int operation);
+    [System.Runtime.InteropServices.DllImport("gdi32.dll")] private static extern bool DeleteObject(nint item);
+    [System.Runtime.InteropServices.DllImport("gdi32.dll")] private static extern bool DeleteDC(nint dc);
 
     private static RenderTargetBitmap Snapshot(FrameworkElement window)
     {

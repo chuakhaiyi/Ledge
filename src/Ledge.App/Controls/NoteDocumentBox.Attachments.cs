@@ -89,7 +89,7 @@ public sealed partial class NoteDocumentBox
             }
             finally { EndChange(); }
         });
-        AddAction(menu, "Copy link", () => { if (link.NavigateUri != null) Clipboard.SetText(link.NavigateUri.AbsoluteUri); });
+        AddAction(menu, "Copy link", () => { if (link.NavigateUri != null) AppMenus.TryCopy(link.NavigateUri.AbsoluteUri); });
         menu.Items.Add(new Separator());
         AddAction(menu, "Remove link", () =>
         {
@@ -248,19 +248,16 @@ public sealed partial class NoteDocumentBox
 
     private string? AskLabel(string current)
     {
-        var input = new TextBox { Text = current, Margin = new Thickness(0, 8, 0, 16), MaxLength = 200 };
-        input.SetResourceReference(StyleProperty, "SearchBox");
-        var save = new Button { Content = "Save", IsDefault = true, Padding = new Thickness(16, 6, 16, 6), HorizontalAlignment = HorizontalAlignment.Right };
-        save.SetResourceReference(StyleProperty, "PrimaryButton");
-        var panel = new StackPanel { Margin = new Thickness(20), Children = { new TextBlock { Text = "Display name" }, input, save } };
-        var surface = new ContinuousSurface { Margin = new Thickness(12), Child = panel };
-        surface.SetResourceReference(StyleProperty, "GlassSurface");
-        var dialog = new Window { Title = "Rename", Width = 360, SizeToContent = SizeToContent.Height, ResizeMode = ResizeMode.NoResize,
-            Owner = Window.GetWindow(this), WindowStartupLocation = WindowStartupLocation.CenterOwner, Content = surface, ShowInTaskbar = false };
-        dialog.SetResourceReference(BackgroundProperty, "BackgroundBrush");
-        dialog.SetResourceReference(ForegroundProperty, "PrimaryTextBrush");
+        var input = Dialogs.Input(current);
+        input.MaxLength = 200;
+        System.Windows.Automation.AutomationProperties.SetName(input, "Display name");
+        var save = Dialogs.Action("Save", primary: true);
+        var panel = new StackPanel();
+        panel.Children.Add(Dialogs.Label("Display name", bottom: 6));
+        panel.Children.Add(input);
+        panel.Children.Add(Dialogs.Row(save));
+        var dialog = Dialogs.Create("Rename", panel, Window.GetWindow(this), 360);
         save.Click += (_, _) => { if (!string.IsNullOrWhiteSpace(input.Text)) dialog.DialogResult = true; };
-        dialog.KeyDown += (_, e) => { if (e.Key == Key.Escape) dialog.Close(); };
         dialog.Loaded += (_, _) => { input.Focus(); input.SelectAll(); };
         return dialog.ShowDialog() == true ? input.Text.Trim() : null;
     }

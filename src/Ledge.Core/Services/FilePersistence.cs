@@ -14,9 +14,7 @@ public sealed class FilePersistence
 
     public FilePersistence(Settings settings, string? dataDirectory = null)
     {
-        var baseDir = dataDirectory ?? (settings.PortableMode
-            ? AppContext.BaseDirectory
-            : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Ledge"));
+        var baseDir = dataDirectory ?? (settings.PortableMode ? DataLocation.PortableDirectory : DataLocation.DefaultDirectory);
 
         Directory.CreateDirectory(baseDir);
 
@@ -31,8 +29,12 @@ public sealed class FilePersistence
         };
     }
 
+    /// <summary>Set by LoadAsync when notes could not be read normally; the damaged file is kept beside store.json.</summary>
+    public string? LoadWarning { get; private set; }
+
     public async Task<StoreData> LoadAsync()
     {
+        LoadWarning = null;
         var notes = new List<Note>();
         var settings = Settings.Default;
 
@@ -40,15 +42,19 @@ public sealed class FilePersistence
         {
             try
             {
-                var json = await File.ReadAllTextAsync(_storePath);
+                var json = await RetryAsync(() => File.ReadAllTextAsync(_storePath));
                 var data = JsonSerializer.Deserialize<StoreData>(json, _jsonOptions);
                 if (data?.Notes != null)
                 {
                     notes.AddRange(data.Notes);
                 }
             }
-            catch
+            // A locked file is not a damaged one: fail loudly instead of starting with older or no notes.
+            catch (Exception e) when (e is not (IOException or UnauthorizedAccessException))
             {
+                LoadWarning = "Ledge could not read your notes file and found no usable backup. A copy of the damaged file was kept in the Ledge data folder.";
+                // Keep the unreadable file: the next save would otherwise rotate it into the backup and then overwrite it.
+                try { File.Copy(_storePath, _storePath + $".unreadable-{DateTime.Now:yyyyMMdd-HHmmss}", false); } catch { }
                 if (File.Exists(_backupPath))
                 {
                     try
@@ -58,6 +64,7 @@ public sealed class FilePersistence
                         if (data?.Notes != null)
                         {
                             notes.AddRange(data.Notes);
+                            LoadWarning = "Your notes file was damaged, so Ledge restored the most recent backup. A few of your latest changes may be missing.";
                         }
                     }
                     catch { }
@@ -84,7 +91,9 @@ public sealed class FilePersistence
         {
             var normalized = NoteColorExtensions.IsPresetName(note.Color)
                 ? note with { Color = NoteColorExtensions.Presets.First(p => p.Name.Equals(note.Color, StringComparison.OrdinalIgnoreCase)).Name }
-                : note with { Color = nameof(NoteColor.Moss) };
+                : NoteColorExtensions.IsHex(note.Color) ? note : note with { Color = nameof(NoteColor.Moss) };
+            // A locked note on disk never carries readable text (guards against a hand-edited or older file).
+            if (normalized.Lock != null) normalized = normalized with { Text = "", Content = null };
             return normalized.Position is { } position && (position.Width <= 0 || position.Height <= 0)
                 ? normalized with { Position = new NotePosition(position.X, position.Y, NotePosition.Default.Width, NotePosition.Default.Height) }
                 : normalized;
@@ -128,18 +137,36 @@ public sealed class FilePersistence
         await _notesWriteLock.WaitAsync().ConfigureAwait(false);
         try
         {
-            await File.WriteAllTextAsync(tempPath, json).ConfigureAwait(false);
-            if (File.Exists(_storePath))
+            await RetryAsync(async () =>
             {
-                File.Copy(_storePath, _backupPath, true);
-            }
-            File.Move(tempPath, _storePath, true);
+                await File.WriteAllTextAsync(tempPath, json).ConfigureAwait(false);
+                if (File.Exists(_storePath))
+                {
+                    File.Copy(_storePath, _backupPath, true);
+                }
+                File.Move(tempPath, _storePath, true);
+                return true;
+            }).ConfigureAwait(false);
         }
         finally
         {
             _notesWriteLock.Release();
         }
     }
+
+    // Antivirus, search indexing and cloud sync briefly lock files; a short retry turns those into non-events.
+    private static async Task<T> RetryAsync<T>(Func<Task<T>> action)
+    {
+        for (var attempt = 1; ; attempt++)
+        {
+            try { return await action().ConfigureAwait(false); }
+            catch (Exception e) when (attempt < 5 && e is IOException or UnauthorizedAccessException)
+            {
+                await Task.Delay(100 * attempt).ConfigureAwait(false);
+            }
+        }
+    }
+
 
     public async Task SaveSettingsAsync(Settings settings)
     {
@@ -148,8 +175,12 @@ public sealed class FilePersistence
         await _settingsWriteLock.WaitAsync().ConfigureAwait(false);
         try
         {
-            await File.WriteAllTextAsync(tempPath, json).ConfigureAwait(false);
-            File.Move(tempPath, _settingsPath, true);
+            await RetryAsync(async () =>
+            {
+                await File.WriteAllTextAsync(tempPath, json).ConfigureAwait(false);
+                File.Move(tempPath, _settingsPath, true);
+                return true;
+            }).ConfigureAwait(false);
         }
         finally
         {

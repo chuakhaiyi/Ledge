@@ -99,6 +99,9 @@
                                 </Button>
                             </DataTemplate></ItemsControl.ItemTemplate>
                         </ItemsControl>
+                        <Button x:Name="CustomColorButton" Content="Custom colour…" Style="{StaticResource IconButton}"
+                                HorizontalAlignment="Left" Margin="0,10,0,0" Click="CustomColor_Click"
+                                AutomationProperties.Name="Choose a custom colour (Ledge Pro)"/>
                     </StackPanel>
                 </local:ContinuousSurface>
             </Popup>

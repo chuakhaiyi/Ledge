@@ -161,6 +161,12 @@ public partial class NoteEditor : UserControl
         }
     }
 
+    private void CustomColor_Click(object sender, RoutedEventArgs e)
+    {
+        ColorPopup.IsOpen = false;
+        if (Note != null) App.GetService<WindowManager>().SetCustomColor(Note, Window.GetWindow(this));
+    }
+
     private void NewNoteButton_Click(object sender, RoutedEventArgs e)
     {
         NewNoteRequested?.Invoke();

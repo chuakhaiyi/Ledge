@@ -44,4 +44,6 @@
     <SolidColorBrush x:Key="MenuDividerBrush" Color="#686B72"/>
     <SolidColorBrush x:Key="DestructiveHoverBrush" Color="#553234"/>
     <SolidColorBrush x:Key="DestructiveTextBrush" Color="#FFB4AC"/>
+    <!-- Pattern drawn over window backgrounds (see Controls/ThemeArt.cs). -->
+    <x:Null x:Key="ThemeDecorationBrush"/>
 </ResourceDictionary>

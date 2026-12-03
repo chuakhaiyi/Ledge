@@ -354,9 +354,11 @@ public partial class DockWindow : Window
             CollapsedTabs.HorizontalAlignment = HorizontalAlignment.Center;
             CollapsedTabs.VerticalAlignment = VerticalAlignment.Bottom;
             CollapsedEmptyMark.Width = 52;
-            CollapsedEmptyMark.Height = 8;
+            CollapsedEmptyMark.Height = 20;
             CollapsedEmptyMark.HorizontalAlignment = HorizontalAlignment.Center;
-            CollapsedEmptyMark.VerticalAlignment = VerticalAlignment.Bottom;
+            // At the screen edge, inside the area the opened panel covers: at the bottom of this tall,
+            // see-through window it floated mid-screen and the pointer was outside the panel once opened.
+            CollapsedEmptyMark.VerticalAlignment = VerticalAlignment.Top;
 
             NotesStackPanel.Orientation = Orientation.Horizontal;
             DockScrollViewer.HorizontalScrollBarVisibility = ScrollBarVisibility.Auto;
