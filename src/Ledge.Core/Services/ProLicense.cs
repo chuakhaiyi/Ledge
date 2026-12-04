@@ -15,7 +15,7 @@ public sealed class ProLicense
 {
     // Fill this in from your Dodo Payments dashboard (Products, the Ledge Pro product's ID, "pdt_...") before a release;
     // publish.ps1 refuses to build while it is empty, because any Dodo key would then unlock Pro.
-    public const string ProductId = "";
+    public const string ProductId = "pdt_0NtMucZRVCERlIx45443H";
     public const string CheckoutUrl = "https://checkout.dodopayments.com/buy/" + ProductId;
 
     private const string Api = "https://live.dodopayments.com/licenses/";
