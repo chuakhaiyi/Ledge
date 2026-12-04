@@ -143,7 +143,7 @@ dotnet build Ledge.sln --configuration Release
 ```
 
 ### Build the installer
-Before the first release, put your Lemon Squeezy product ID and checkout link in `src/Ledge.Core/Services/ProLicense.cs` (`ProductId`, `CheckoutUrl`). The build refuses to package a release while `ProductId` is 0, because any Lemon Squeezy key would then unlock Pro. For a local test build only, add `-AllowUnconfiguredPro`.
+Before the first release, create the Ledge Pro product in Dodo Payments (with licence keys turned on) and put its product ID (`pdt_...`) in `src/Ledge.Core/Services/ProLicense.cs` (`ProductId`); the buy link is made from it. The build refuses to package a release while `ProductId` is empty, because any Dodo Payments key would then unlock Pro. For a local test build only, add `-AllowUnconfiguredPro`.
 ```powershell
 dotnet test Ledge.sln -c Release
 .\build\installer.ps1

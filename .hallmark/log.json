@@ -1,0 +1,32 @@
+[
+ {
+  "shape": "map-diagram",
+  "theme": "bloom",
+  "axes": {
+   "genre": "atmospheric",
+   "tone": "soft"
+  },
+  "hero": "corridor",
+  "nav": "edge-aligned",
+  "footer": "mast",
+  "imagery": "product",
+  "photos": [],
+  "entry": "index.html",
+  "fingerprint": "3fa055",
+  "sections": [
+   "hero",
+   "map",
+   "switcher",
+   "statement",
+   "pro",
+   "needs",
+   "close",
+   "footer"
+  ],
+  "signature": "copper edge strip sliding out the real note tabs",
+  "waived": [],
+  "prompt": "Marketing website for Ledge, a Windows sticky-notes app, free + US$9 Pro, Cloudflare Worker",
+  "date": "2026-12-03",
+  "mode": "build"
+ }
+]

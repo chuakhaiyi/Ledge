@@ -2,7 +2,7 @@ param(
     [string]$Configuration = "Release",
     [string]$Runtime = "win-x64",
     [string]$OutputDir = "artifacts\app",
-    # Local test builds only: without a product ID, any Lemon Squeezy key would unlock Pro.
+    # Local test builds only: without a product ID, any Dodo Payments key would unlock Pro.
     [switch]$AllowUnconfiguredPro,
     # Every Pro feature on, no licence key needed (for your own use; not the version to sell).
     [switch]$ProUnlocked
@@ -18,9 +18,9 @@ $artifactRoot = [IO.Path]::GetFullPath((Join-Path $repoPath 'artifacts'))
 if ($outputPath -ne $artifactRoot -and !$outputPath.StartsWith($artifactRoot + [IO.Path]::DirectorySeparatorChar, [StringComparison]::OrdinalIgnoreCase)) { throw 'Publish output must be inside the artifacts folder.' }
 
 $licenseSource = Get-Content -LiteralPath (Join-Path $repoPath 'src\Ledge.Core\Services\ProLicense.cs') -Raw
-if ($licenseSource -match 'long ProductId = 0;' -and !$ProUnlocked) {
-    if (!$AllowUnconfiguredPro) { throw 'Set ProductId and CheckoutUrl in src/Ledge.Core/Services/ProLicense.cs from your Lemon Squeezy dashboard, or pass -AllowUnconfiguredPro for a local test build.' }
-    Write-Warning 'Ledge Pro product ID is not set: this build accepts any Lemon Squeezy key. Do not distribute it.'
+if ($licenseSource -match 'string ProductId = "";' -and !$ProUnlocked) {
+    if (!$AllowUnconfiguredPro) { throw 'Set ProductId in src/Ledge.Core/Services/ProLicense.cs from your Dodo Payments dashboard, or pass -AllowUnconfiguredPro for a local test build.' }
+    Write-Warning 'Ledge Pro product ID is not set: this build accepts any Dodo Payments key. Do not distribute it.'
 }
 
 Write-Host "Publishing Ledge.App..." -ForegroundColor Cyan

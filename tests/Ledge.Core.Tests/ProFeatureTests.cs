@@ -200,34 +200,38 @@ public class ProFeatureTests
     [Fact]
     public async Task LicenceActivationChecksTheProductAndReportsOfflineSeparately()
     {
-        const string good = """{"activated":true,"error":null,"license_key":{"status":"active"},"instance":{"id":"inst-1"},"meta":{"product_id":42}}""";
-        const string otherProduct = """{"activated":true,"error":null,"instance":{"id":"inst-2"},"meta":{"product_id":7}}""";
-        const string bad = """{"activated":false,"error":"license_key not found."}""";
-        var replies = new Queue<(HttpStatusCode, string)>([(HttpStatusCode.OK, good), (HttpStatusCode.OK, otherProduct),
-            (HttpStatusCode.OK, """{"deactivated":true}"""), (HttpStatusCode.NotFound, bad), (HttpStatusCode.BadGateway, "oops")]);
+        const string good = """{"id":"lki_1","business_id":"b","name":"PC","license_key_id":"lic_1","product":{"product_id":"pdt_ledge"}}""";
+        const string otherProduct = """{"id":"lki_2","business_id":"b","name":"PC","license_key_id":"lic_2","product":{"product_id":"pdt_other"}}""";
+        var replies = new Queue<(HttpStatusCode, string)>([(HttpStatusCode.Created, good), (HttpStatusCode.Created, otherProduct),
+            (HttpStatusCode.OK, ""), (HttpStatusCode.NotFound, ""), (HttpStatusCode.UnprocessableEntity, ""),
+            (HttpStatusCode.OK, """{"valid":true}"""), (HttpStatusCode.BadGateway, "oops")]);
         var sent = new List<string>();
         var license = new ProLicense(new HttpClient(new FakeHandler(request =>
         {
             sent.Add(request.RequestUri!.AbsolutePath + "?" + request.Content!.ReadAsStringAsync().Result);
             var (status, body) = replies.Dequeue();
             return new HttpResponseMessage(status) { Content = new StringContent(body) };
-        })), productId: 42);
+        })), productId: "pdt_ledge");
 
         var ok = await license.ActivateAsync("  KEY-ABCD-1234  ", "PC");
         Assert.True(ok.Ok);
-        Assert.Equal("inst-1", ok.InstanceId);
-        Assert.Contains("license_key=KEY-ABCD-1234&instance_name=PC", sent[0]);
+        Assert.Equal("lki_1", ok.InstanceId);
+        Assert.Contains("/licenses/activate?{\"license_key\":\"KEY-ABCD-1234\",\"name\":\"PC\"}", sent[0]);
 
         var wrong = await license.ActivateAsync("KEY-OTHER-999", "PC");
         Assert.False(wrong.Ok);
         Assert.True(wrong.Definitive);
         Assert.Contains("/deactivate", sent[2]);
+        Assert.Contains("lki_2", sent[2]);
 
         var missing = await license.ActivateAsync("KEY-MISSING-1", "PC");
         Assert.False(missing.Ok);
         Assert.Contains("not found", missing.Message);
+        Assert.Contains("maximum number", (await license.ActivateAsync("KEY-FULL-1", "PC")).Message);
+        Assert.True((await license.ValidateAsync("KEY-ABCD-1234", "lki_1")).Ok);
+        Assert.Contains("license_key_instance_id", sent[^1]);
 
-        var offline = await license.ValidateAsync("KEY-ABCD-1234", "inst-1");
+        var offline = await license.ValidateAsync("KEY-ABCD-1234", "lki_1");
         Assert.False(offline.Ok);
         Assert.False(offline.Definitive);
         Assert.False((await license.ActivateAsync("short", "PC")).Ok);

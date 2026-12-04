@@ -7,20 +7,22 @@ using System.Text.Json;
 public sealed record LicenseResult(bool Ok, string? InstanceId, string Message, bool Definitive);
 
 /// <summary>
-/// Unlocks Ledge Pro with a Lemon Squeezy licence key. Only the key and a device name are sent; notes never leave the PC.
-/// See https://docs.lemonsqueezy.com/api/license-api
+/// Unlocks Ledge Pro with a Dodo Payments licence key. Only the key and a device name are sent; notes never leave the PC.
+/// These licence endpoints are public, so no secret API key is built into the app.
+/// See https://docs.dodopayments.com/features/license-keys
 /// </summary>
 public sealed class ProLicense
 {
-    // Fill these in from your Lemon Squeezy dashboard before a release; publish.ps1 refuses to build while ProductId is 0.
-    public const long ProductId = 0;
-    public const string CheckoutUrl = "https://ledge.lemonsqueezy.com/buy";
+    // Fill this in from your Dodo Payments dashboard (Products, the Ledge Pro product's ID, "pdt_...") before a release;
+    // publish.ps1 refuses to build while it is empty, because any Dodo key would then unlock Pro.
+    public const string ProductId = "";
+    public const string CheckoutUrl = "https://checkout.dodopayments.com/buy/" + ProductId;
 
-    private const string Api = "https://api.lemonsqueezy.com/v1/licenses/";
+    private const string Api = "https://live.dodopayments.com/licenses/";
     private readonly HttpClient _http;
-    private readonly long _productId;
+    private readonly string _productId;
 
-    public ProLicense(HttpClient http, long productId = ProductId)
+    public ProLicense(HttpClient http, string productId = ProductId)
     {
         _http = http;
         _productId = productId;
@@ -32,68 +34,68 @@ public sealed class ProLicense
     {
         key = NormalizeKey(key);
         if (key.Length is < 8 or > 200) return new(false, null, "That does not look like a licence key. Copy it from your purchase email.", true);
-        var reply = await PostAsync("activate", new() { ["license_key"] = key, ["instance_name"] = deviceName }, cancellation);
-        if (reply is not { } json) return Offline();
+        var (status, json) = await PostAsync("activate", new() { ["license_key"] = key, ["name"] = deviceName }, cancellation);
+        if (status == null) return Offline();
         using (json)
         {
-            var root = json.RootElement;
-            if (!Flag(root, "activated")) return new(false, null, Friendly(Text(root, "error")), true);
-            var instance = root.TryGetProperty("instance", out var i) ? Text(i, "id") : null;
-            if (!ProductMatches(root))
+            if (status is not (200 or 201)) return new(false, null, Refusal(status.Value), true);
+            var root = json?.RootElement ?? default;
+            var instance = Text(root, "id");
+            if (instance == null) return new(false, null, "The licence server sent an unexpected reply. Please try again.", false);
+            var product = root.ValueKind == JsonValueKind.Object && root.TryGetProperty("product", out var p) ? Text(p, "product_id") : null;
+            if (_productId.Length > 0 && product != _productId)
             {
                 // A key for someone else's product must not unlock Ledge; free the activation slot again.
-                if (instance != null) await DeactivateAsync(key, instance, cancellation);
+                await DeactivateAsync(key, instance, cancellation);
                 return new(false, null, "This licence key is not for Ledge Pro.", true);
             }
-            return instance == null ? new(false, null, "The licence server sent an unexpected reply. Please try again.", false)
-                : new(true, instance, "Ledge Pro is now active on this PC. Thank you!", true);
+            return new(true, instance, "Ledge Pro is now active on this PC. Thank you!", true);
         }
     }
 
-    /// <summary>Checks an activated key is still good (not refunded or deactivated).</summary>
+    /// <summary>Checks an activated key is still good (not refunded, disabled or deactivated).</summary>
     public async Task<LicenseResult> ValidateAsync(string key, string instanceId, CancellationToken cancellation = default)
     {
-        var reply = await PostAsync("validate", new() { ["license_key"] = key, ["instance_id"] = instanceId }, cancellation);
-        if (reply is not { } json) return Offline();
+        var (status, json) = await PostAsync("validate", new() { ["license_key"] = key, ["license_key_instance_id"] = instanceId }, cancellation);
+        if (status == null) return Offline();
         using (json)
         {
-            var root = json.RootElement;
-            var status = root.TryGetProperty("license_key", out var license) ? Text(license, "status") : null;
-            var ok = Flag(root, "valid") && status is not ("disabled" or "expired") && ProductMatches(root);
-            return new(ok, instanceId, ok ? "Ledge Pro is active." : Friendly(Text(root, "error") ?? status), true);
+            var ok = status == 200 && json != null && Flag(json.RootElement, "valid");
+            return new(ok, instanceId, ok ? "Ledge Pro is active." : "This licence key is no longer active on this PC (for example after a refund).", true);
         }
     }
 
     /// <summary>Frees this PC's activation so the key can be used on another PC.</summary>
     public async Task<LicenseResult> DeactivateAsync(string key, string instanceId, CancellationToken cancellation = default)
     {
-        var reply = await PostAsync("deactivate", new() { ["license_key"] = key, ["instance_id"] = instanceId }, cancellation);
-        if (reply is not { } json) return Offline();
-        using (json)
-        {
-            var ok = Flag(json.RootElement, "deactivated");
-            return new(ok, null, ok ? "Ledge Pro was removed from this PC. You can now use your key on another PC." : Friendly(Text(json.RootElement, "error")), true);
-        }
+        var (status, json) = await PostAsync("deactivate", new() { ["license_key"] = key, ["license_key_instance_id"] = instanceId }, cancellation);
+        if (status == null) return Offline();
+        json?.Dispose();
+        var ok = status == 200;
+        return new(ok, null, ok ? "Ledge Pro was removed from this PC. You can now use your key on another PC." : Refusal(status.Value), true);
     }
 
-    private async Task<JsonDocument?> PostAsync(string action, Dictionary<string, string> form, CancellationToken cancellation)
+    /// <summary>The HTTP status and JSON body, or a null status when the server could not be reached or had a fault.</summary>
+    private async Task<(int? Status, JsonDocument? Json)> PostAsync(string action, Dictionary<string, string> body, CancellationToken cancellation)
     {
         try
         {
-            using var request = new HttpRequestMessage(HttpMethod.Post, Api + action) { Content = new FormUrlEncodedContent(form) };
+            using var request = new HttpRequestMessage(HttpMethod.Post, Api + action)
+            {
+                Content = new StringContent(JsonSerializer.Serialize(body), System.Text.Encoding.UTF8, "application/json")
+            };
             request.Headers.Accept.ParseAdd("application/json");
             using var response = await _http.SendAsync(request, cancellation);
-            // Lemon Squeezy answers a bad key with 400/404 and a JSON body; a 5xx or non-JSON body means "try later".
-            if ((int)response.StatusCode >= 500) return null;
-            var body = await response.Content.ReadAsStringAsync(cancellation);
-            return JsonDocument.Parse(body);
+            // Dodo answers a bad key with a 4xx status; a 5xx means "try later".
+            var status = (int)response.StatusCode;
+            if (status >= 500) return (null, null);
+            var text = await response.Content.ReadAsStringAsync(cancellation);
+            JsonDocument? json = null;
+            try { if (!string.IsNullOrWhiteSpace(text)) json = JsonDocument.Parse(text); } catch (JsonException) { }
+            return (status, json);
         }
-        catch (Exception e) when (e is HttpRequestException or TaskCanceledException or JsonException) { return null; }
+        catch (Exception e) when (e is HttpRequestException or TaskCanceledException) { return (null, null); }
     }
-
-    private bool ProductMatches(JsonElement root)
-        => _productId == 0 || (root.TryGetProperty("meta", out var meta) && meta.TryGetProperty("product_id", out var id)
-            && id.ValueKind == JsonValueKind.Number && id.GetInt64() == _productId);
 
     private static LicenseResult Offline()
         => new(false, null, "Ledge could not reach the licence server. Check your internet connection and try again.", false);
@@ -104,12 +106,11 @@ public sealed class ProLicense
     private static string? Text(JsonElement element, string name)
         => element.ValueKind == JsonValueKind.Object && element.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String ? value.GetString() : null;
 
-    private static string Friendly(string? error)
+    private static string Refusal(int status) => status switch
     {
-        var text = error?.ToLowerInvariant() ?? "";
-        if (text.Contains("activation limit")) return "This key is already active on its maximum number of PCs. Remove it from another PC first (Settings → Pro → Remove Pro from this PC).";
-        if (text.Contains("not found") || text.Contains("invalid")) return "That licence key was not found. Copy it exactly from your purchase email.";
-        if (text.Contains("disabled") || text.Contains("expired")) return "This licence key is no longer active (for example after a refund).";
-        return string.IsNullOrWhiteSpace(error) ? "The licence key could not be checked." : error!;
-    }
+        404 => "That licence key was not found. Copy it exactly from your purchase email.",
+        422 => "This key is already active on its maximum number of PCs. Remove it from another PC first (Settings → Pro → Remove Pro from this PC).",
+        403 => "This licence key is no longer active (for example after a refund).",
+        _ => "The licence key could not be checked.",
+    };
 }
