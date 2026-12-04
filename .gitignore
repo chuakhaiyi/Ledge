@@ -2,7 +2,6 @@
 bin/
 obj/
 artifacts/
-evaluation/search/embedding-reference.json
 __pycache__/
 *.pyc
 
@@ -23,7 +22,6 @@ __pycache__/
 # NuGet
 packages/
 *.nupkg
-*.onnx
 
 # Test results
 TestResults/

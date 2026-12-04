@@ -1,0 +1,147 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-04T00:00:00Z",
+  "title": "Design System: Ledge website",
+  "extensions": {
+    "colorMeta": {
+      "accent": { "role": "primary", "displayName": "Copper", "canonical": "oklch(53% 0.145 36)", "tonalRamp": ["oklch(18% 0.05 36)", "oklch(28% 0.08 36)", "oklch(38% 0.11 36)", "oklch(46% 0.13 36)", "oklch(53% 0.145 36)", "oklch(66% 0.11 36)", "oklch(80% 0.06 36)", "oklch(94% 0.02 36)"] },
+      "rubber": { "role": "primary", "displayName": "Rubber", "canonical": "oklch(55% 0.15 34)", "tonalRamp": ["oklch(43% 0.125 31)", "oklch(55% 0.15 34)", "oklch(66% 0.125 42)"] },
+      "rubber-hi": { "role": "primary", "displayName": "Rubber highlight", "canonical": "oklch(66% 0.125 42)" },
+      "rubber-lo": { "role": "primary", "displayName": "Rubber shade", "canonical": "oklch(43% 0.125 31)" },
+      "accent-2": { "role": "secondary", "displayName": "Warm sand", "canonical": "oklch(66% 0.10 55)" },
+      "accent-ink": { "role": "neutral", "displayName": "Cap ink", "canonical": "oklch(98.5% 0.008 72)" },
+      "paper": { "role": "neutral", "displayName": "Paper", "canonical": "oklch(97% 0.010 72)", "tonalRamp": ["oklch(21% 0.024 40)", "oklch(31% 0.022 46)", "oklch(49% 0.02 56)", "oklch(88% 0.014 64)", "oklch(91.5% 0.016 66)", "oklch(94.6% 0.013 70)", "oklch(97% 0.010 72)", "oklch(98.7% 0.007 78)"] },
+      "paper-2": { "role": "neutral", "displayName": "Paper 2", "canonical": "oklch(94.6% 0.013 70)" },
+      "paper-3": { "role": "neutral", "displayName": "Paper 3", "canonical": "oklch(91.5% 0.016 66)" },
+      "sheet": { "role": "neutral", "displayName": "Sheet", "canonical": "oklch(98.7% 0.007 78)" },
+      "ink": { "role": "neutral", "displayName": "Ink", "canonical": "oklch(21% 0.024 40)" },
+      "ink-2": { "role": "neutral", "displayName": "Ink 2", "canonical": "oklch(31% 0.022 46)" },
+      "muted": { "role": "neutral", "displayName": "Muted", "canonical": "oklch(49% 0.02 56)" },
+      "rule": { "role": "neutral", "displayName": "Rule", "canonical": "oklch(88% 0.014 64)" },
+      "bezel": { "role": "neutral", "displayName": "Bezel", "canonical": "oklch(92.5% 0.014 68)" }
+    },
+    "typographyMeta": {
+      "hero": { "displayName": "Hero", "purpose": "The single centred h1." },
+      "display": { "displayName": "Display", "purpose": "Privacy statement line and the 404 line." },
+      "section": { "displayName": "Section", "purpose": "Section h2s." },
+      "title": { "displayName": "Title", "purpose": "Row and legend terms." },
+      "lead": { "displayName": "Lead", "purpose": "One line under each heading, ink-2." },
+      "body": { "displayName": "Body", "purpose": "Paragraphs, max 65ch." },
+      "small": { "displayName": "Small", "purpose": "Captions, hints, button meta, legal line." },
+      "price": { "displayName": "Price", "purpose": "The Pro price numeral only. The one serif moment." },
+      "wordmark": { "displayName": "Wordmark", "purpose": "Footer mast." },
+      "ruler": { "displayName": "Ruler", "purpose": "Pixel ruler on the map diagram only." }
+    },
+    "shadows": [
+      { "name": "control-ring", "value": "0 0 0 1px oklch(21% 0.024 40 / 0.08), 0 8px 18px -10px oklch(21% 0.024 40 / 0.16), inset 0 1px 0 oklch(99.6% 0.006 80 / 0.75)", "purpose": "Pills and the selected tab." },
+      { "name": "primary-lift", "value": "0 0 0 1px oklch(21% 0.024 40 / 0.08), 0 14px 28px -14px oklch(30% 0.06 40 / 0.28), inset 0 1px 0 oklch(99.6% 0.006 80 / 0.75)", "purpose": "The download button." },
+      { "name": "well", "value": "inset 0 2px 3px oklch(21% 0.024 40 / 0.16), 0 1px 0 oklch(99.6% 0.006 80 / 0.75)", "purpose": "Recess holding the rubber cap." },
+      { "name": "lift", "value": "0 2px 4px oklch(21% 0.024 40 / 0.07), 0 36px 72px -32px oklch(45% 0.1 40 / 0.34)", "purpose": "The map screen." },
+      { "name": "screenshot-float", "value": "drop-shadow(0 30px 40px oklch(21% 0.024 40 / 0.16))", "purpose": "Product screenshots." }
+    ],
+    "motion": [
+      { "name": "ease-out", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "All transitions." },
+      { "name": "dur-micro", "value": "120ms", "purpose": "Press feedback." },
+      { "name": "dur-short", "value": "220ms", "purpose": "Colour and shadow changes." },
+      { "name": "dur-long", "value": "420ms", "purpose": "Dock slide-out and map pin reveal (90ms stagger)." },
+      { "name": "reduced-motion", "value": "transitions off; pins and tabs shown at once", "purpose": "prefers-reduced-motion: reduce." }
+    ],
+    "breakpoints": [
+      { "name": "md", "value": "60rem", "purpose": "Max-width. Splits collapse to one column; gutter 24px." },
+      { "name": "sm", "value": "40rem", "purpose": "Max-width. Gutter 16px; Pro list one column; ruler and nav text link hidden." }
+    ]
+  },
+  "components": [
+    {
+      "name": "Download Button",
+      "kind": "button",
+      "refersTo": "button-download",
+      "description": "Primary action: copper rubber cap in a recessed well on a sheet pill. Always links to GitHub Releases.",
+      "html": "<a class=\"ds-get\" href=\"#\"><span class=\"ds-get__well\"><span class=\"ds-get__cap\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 4v12M6 11l6 6 6-6M5 20h14\"/></svg></span></span><span class=\"ds-get__text\"><span class=\"ds-get__label\">Download for Windows</span><span class=\"ds-get__meta\">Free, about 70 MB</span></span></a>",
+      "css": ".ds-get { display: inline-flex; align-items: center; gap: 12px; min-height: 52px; padding: 4px 24px 4px 4px; border-radius: 999px; background: oklch(98.7% 0.007 78); color: oklch(21% 0.024 40); text-decoration: none; font-family: Ranade, ui-sans-serif, system-ui, sans-serif; box-shadow: 0 0 0 1px oklch(21% 0.024 40 / 0.08), 0 14px 28px -14px oklch(30% 0.06 40 / 0.28), inset 0 1px 0 oklch(99.6% 0.006 80 / 0.75); transition: box-shadow 220ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-get:hover { box-shadow: 0 0 0 1px oklch(21% 0.024 40 / 0.16), 0 18px 32px -14px oklch(30% 0.06 40 / 0.28), inset 0 1px 0 oklch(99.6% 0.006 80 / 0.75); } .ds-get:focus-visible { outline: 2px solid oklch(53% 0.145 36); outline-offset: 4px; } .ds-get__well { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: radial-gradient(circle at 50% 30%, oklch(92.5% 0.014 68), oklch(91.5% 0.016 66)); box-shadow: inset 0 2px 3px oklch(21% 0.024 40 / 0.16), 0 1px 0 oklch(99.6% 0.006 80 / 0.75); } .ds-get__cap { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; color: oklch(98.5% 0.008 72); background: radial-gradient(120% 110% at 50% 18%, oklch(66% 0.125 42), oklch(55% 0.15 34) 48%, oklch(43% 0.125 31)); box-shadow: inset 0 1px 0.5px oklch(99.6% 0.006 80 / 0.75), 0 5px 9px -3px oklch(30% 0.06 40 / 0.28); transition: transform 120ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-get:active .ds-get__cap { transform: translateY(1px); } .ds-get__text { display: grid; gap: 2px; } .ds-get__label { font-weight: 600; } .ds-get__meta { font-size: 0.875rem; color: oklch(49% 0.02 56); }"
+    },
+    {
+      "name": "Pill",
+      "kind": "button",
+      "refersTo": "pill",
+      "description": "Compact secondary link, the nav Download.",
+      "html": "<a class=\"ds-pill\" href=\"#\">Download</a>",
+      "css": ".ds-pill { display: inline-flex; align-items: center; min-height: 44px; padding: 0 24px; border-radius: 999px; background: oklch(98.7% 0.007 78); color: oklch(21% 0.024 40); font: 500 1rem Ranade, ui-sans-serif, sans-serif; text-decoration: none; box-shadow: 0 0 0 1px oklch(21% 0.024 40 / 0.08), 0 8px 18px -10px oklch(21% 0.024 40 / 0.16), inset 0 1px 0 oklch(99.6% 0.006 80 / 0.75); transition: box-shadow 220ms cubic-bezier(0.16, 1, 0.3, 1), transform 120ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-pill:hover { box-shadow: 0 0 0 1px oklch(21% 0.024 40 / 0.16), 0 10px 22px -10px oklch(30% 0.06 40 / 0.28), inset 0 1px 0 oklch(99.6% 0.006 80 / 0.75); } .ds-pill:active { transform: translateY(1px); } .ds-pill:focus-visible { outline: 2px solid oklch(53% 0.145 36); outline-offset: 2px; }"
+    },
+    {
+      "name": "Text Link",
+      "kind": "button",
+      "refersTo": "text-link",
+      "description": "Copper inline link, underline on hover.",
+      "html": "<a class=\"ds-link\" href=\"#\">Pro is US$9, once</a>",
+      "css": ".ds-link { color: oklch(53% 0.145 36); font: 500 1rem Ranade, ui-sans-serif, sans-serif; text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 0.16em; transition: text-decoration-color 220ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-link:hover { text-decoration-color: currentColor; } .ds-link:focus-visible { outline: 2px solid oklch(53% 0.145 36); outline-offset: 2px; border-radius: 6px; }"
+    },
+    {
+      "name": "Look Tabs",
+      "kind": "chip",
+      "refersTo": "seg-tab",
+      "description": "Segmented pill tabs on a recessed paper track.",
+      "html": "<div class=\"ds-seg\" role=\"tablist\"><button role=\"tab\" aria-selected=\"true\">Light</button><button role=\"tab\" aria-selected=\"false\">Paper</button><button role=\"tab\" aria-selected=\"false\">Midnight</button></div>",
+      "css": ".ds-seg { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: oklch(94.6% 0.013 70); box-shadow: inset 0 1px 2px oklch(21% 0.024 40 / 0.08); } .ds-seg button { min-height: 44px; padding: 0 24px; border: 0; border-radius: 999px; background: transparent; color: oklch(31% 0.022 46); font: 500 1rem Ranade, ui-sans-serif, sans-serif; cursor: pointer; transition: background-color 220ms cubic-bezier(0.16, 1, 0.3, 1), color 220ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-seg button:hover { color: oklch(21% 0.024 40); } .ds-seg button[aria-selected=\"true\"] { background: oklch(98.7% 0.007 78); color: oklch(21% 0.024 40); box-shadow: 0 0 0 1px oklch(21% 0.024 40 / 0.08), 0 6px 14px -8px oklch(21% 0.024 40 / 0.16), inset 0 1px 0 oklch(99.6% 0.006 80 / 0.75); } .ds-seg button:focus-visible { outline: 2px solid oklch(53% 0.145 36); outline-offset: 2px; }"
+    },
+    {
+      "name": "Edge Strip",
+      "kind": "custom",
+      "refersTo": "edge-strip",
+      "description": "Copper strip on the hero's right edge; note tabs slide out on hover, focus or tap.",
+      "html": "<button class=\"ds-strip\" type=\"button\" aria-label=\"Show the notes tucked into this edge\"></button>",
+      "css": ".ds-strip { width: 20px; height: 260px; padding: 0; border: 0; cursor: pointer; border-radius: 10px 0 0 10px; background: linear-gradient(to right, oklch(66% 0.125 42), oklch(55% 0.15 34) 55%, oklch(43% 0.125 31)); box-shadow: inset 1px 0 0 oklch(99.6% 0.006 80 / 0.75), -6px 0 14px -6px oklch(30% 0.06 40 / 0.28); transition: transform 120ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-strip:active { transform: translateX(1px); } .ds-strip:focus-visible { outline: 2px solid oklch(53% 0.145 36); outline-offset: 3px; }"
+    },
+    {
+      "name": "Map Pin",
+      "kind": "custom",
+      "refersTo": "map-pin",
+      "description": "Numbered ink circle with a paper halo marking parts of the map diagram.",
+      "html": "<span class=\"ds-pin\">1</span>",
+      "css": ".ds-pin { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: oklch(21% 0.024 40); color: oklch(97% 0.010 72); font: 600 0.875rem/1 Ranade, ui-sans-serif, sans-serif; box-shadow: 0 0 0 4px oklch(98.7% 0.007 78 / 0.85), 0 6px 12px -4px oklch(30% 0.06 40 / 0.28); }"
+    },
+    {
+      "name": "Hairline Rows",
+      "kind": "card",
+      "refersTo": "rows",
+      "description": "Definition-list rows split by 1px rules; no boxes.",
+      "html": "<dl class=\"ds-rows\"><div><dt>Windows 10 or 11</dt><dd>64-bit. Light and dark follow your Windows setting.</dd></div><div><dt>About 70 MB</dt><dd>Installs for your account only.</dd></div></dl>",
+      "css": ".ds-rows { margin: 0; font-family: Ranade, ui-sans-serif, sans-serif; } .ds-rows div { display: grid; grid-template-columns: 3fr 5fr; column-gap: 32px; padding-block: 24px; border-top: 1px solid oklch(88% 0.014 64); } .ds-rows div:last-child { border-bottom: 1px solid oklch(88% 0.014 64); } .ds-rows dt { font-weight: 600; font-size: 1.375rem; line-height: 1.2; letter-spacing: -0.024em; color: oklch(21% 0.024 40); } .ds-rows dd { margin: 0; color: oklch(31% 0.022 46); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "A copper strip on warm paper",
+    "overview": "The page is a sheet of warm paper with one copper object on it: the same strip the app puts on the side of a Windows screen. Everything else is quiet. Ink-brown text, soft paper tones, a faint grain, and two very faint warm glows fixed to the corners. A fine pixel grid sits behind the hero and fades out from the middle, so the page reads a little like a drawing board for a screen.\n\nThe copper is rubbery and physical: a pressable cap on the download button, the strip on the hero's right edge, the strip inside the map diagram. It is the only strong colour on the page. Type is one grotesk sans (Ranade) at every size, with a single serif moment (Gambarino) for the Pro price.\n\nDensity is calm. Big section gaps, a 12-column grid, one idea per section, real product screenshots only.",
+    "keyCharacteristics": [
+      "Warm paper ground with grain and two fixed corner glows.",
+      "One copper/terracotta signal, used on objects you can press or point at.",
+      "One sans for everything; one serif numeral for the price.",
+      "A pixel grid that fades out of the hero and returns inside the map diagram.",
+      "Real screenshots of the app; no invented numbers, quotes or logos."
+    ],
+    "rules": [
+      { "name": "The One Copper Rule", "body": "Copper means \"this is the thing to touch\". It appears on the download cap, the edge strip and links, and nowhere as decoration.", "section": "colors" },
+      { "name": "The Warm Shadow Rule", "body": "Every shadow and tint is mixed from ink-brown or copper, never neutral grey or black.", "section": "colors" },
+      { "name": "The One Serif Rule", "body": "Gambarino appears once per page, on the Pro price. Any other serif use breaks the system.", "section": "typography" },
+      { "name": "The No Kicker Rule", "body": "Headings stand alone. No small uppercase labels or eyebrows above them.", "section": "typography" },
+      { "name": "The Pressed Not Floating Rule", "body": "Controls get a ring and an inset highlight, and move 1px down on press. They never hover upward.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do keep copper for things you can press or point at: the download cap, the edge strip, links.",
+      "Do mix every shadow and tint from ink-brown or copper.",
+      "Do use real Ledge screenshots, tinted with the warm photo filter, and describe them fully in alt text.",
+      "Do point every download at GitHub Releases (releases/latest/download/Ledge-Setup.exe).",
+      "Do make every section work without JavaScript: content visible, tabs replaced by all panels in order.",
+      "Do keep touch targets at least 44px and keep the 2px copper focus ring.",
+      "Do keep Gambarino to the one price numeral."
+    ],
+    "donts": [
+      "Don't invent metrics, download counts, ratings, testimonials or customer logos.",
+      "Don't add eyebrow labels or small uppercase kickers above headings.",
+      "Don't add a second accent colour, or use the sand glow colour for text or fills.",
+      "Don't float controls upward on hover; they press down.",
+      "Don't wrap text lists in boxed cards; use hairline rows.",
+      "Don't use neutral grey or pure black shadows."
+    ]
+  }
+}

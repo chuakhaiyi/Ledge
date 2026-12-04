@@ -6,6 +6,30 @@
         Loaded="Panel_Loaded">
     <UserControl.Resources>
         <local:EnumToListConverter x:Key="EnumToListConverter"/>
+        <Style x:Key="TipCard" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource OverlayBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="14"/>
+            <Setter Property="Padding" Value="14,12"/>
+            <Setter Property="MaxWidth" Value="440"/>
+            <Setter Property="HorizontalAlignment" Value="Left"/>
+            <Setter Property="Margin" Value="0,16,0,0"/>
+        </Style>
+        <Style x:Key="KeyChip" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource GlassInputBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1,1,1,2"/>
+            <Setter Property="CornerRadius" Value="6"/>
+            <Setter Property="Padding" Value="7,1"/>
+            <Setter Property="Margin" Value="0,0,4,0"/>
+            <Setter Property="MinWidth" Value="24"/>
+        </Style>
+        <Style x:Key="KeyChipText" TargetType="TextBlock" BasedOn="{StaticResource UIText}">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+        </Style>
     </UserControl.Resources>
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
     <Grid>
@@ -31,8 +55,10 @@
                               Style="{StaticResource SettingsCheckBox}"
                               Margin="0,0,0,12"/>
 
-                    <CheckBox Content="Portable mode (store data next to .exe)"
-                              IsChecked="{Binding PortableMode, Mode=TwoWay}"
+                    <CheckBox x:Name="PortableModeCheckBox"
+                              Content="Portable mode (store data next to .exe) — Pro"
+                              IsChecked="{Binding PortableMode, Mode=OneWay}"
+                              Click="PortableMode_Click"
                               Style="{StaticResource SettingsCheckBox}"
                               Margin="0,0,0,12"/>
 
@@ -63,10 +89,19 @@
                 <StackPanel Margin="20,12,0,0">
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
                         <TextBlock Text="Theme:" Style="{StaticResource UIText}" VerticalAlignment="Center" Width="130"/>
-                        <ComboBox ItemsSource="{Binding Source={x:Static models:AppTheme.System}, Converter={StaticResource EnumToListConverter}}"
-                                  SelectedItem="{Binding Theme, Mode=TwoWay}"
+                        <ComboBox x:Name="ThemeComboBox"
+                                  ItemsSource="{Binding Source={x:Static models:AppTheme.System}, Converter={StaticResource EnumToListConverter}}"
+                                  SelectedItem="{Binding Theme, Mode=OneWay}"
+                                  SelectionChanged="ThemeComboBox_SelectionChanged"
                                   Width="180"
+                                  AutomationProperties.Name="Theme"
                                   Style="{StaticResource SettingsComboBox}"/>
+                        <Button x:Name="CustomiseThemeButton" Content="Design theme…" Style="{StaticResource IconButton}"
+                                Margin="10,0,0,0" Visibility="Collapsed" Click="CustomiseTheme_Click"/>
+                    </StackPanel>
+                    <TextBlock Text="Midnight, Paper and Custom are Ledge Pro themes. Custom lets you design your own."
+                               Style="{StaticResource SecondaryText}" TextWrapping="Wrap" Margin="130,-4,0,12" MaxWidth="320" HorizontalAlignment="Left"/>
+                    <StackPanel>
                     </StackPanel>
 
                     <TextBlock Text="Note font" Style="{StaticResource UIText}" Margin="0,12,0,6"/>
@@ -77,8 +112,34 @@
                             Value="{Binding NoteFontSize, Mode=TwoWay}" Width="240" HorizontalAlignment="Left"
                             AutomationProperties.Name="Note text size"/>
                     <TextBlock Text="{Binding NoteFontSize, StringFormat={}{0:0} px}" Style="{StaticResource SecondaryText}"/>
-                    <TextBlock Text="Lists: start with - , * , • or 1. followed by a space. Enter continues; Enter on an empty item ends the list. Tab / Shift+Tab changes indentation."
-                               Style="{StaticResource SecondaryText}" TextWrapping="Wrap" MaxWidth="340" HorizontalAlignment="Left" Margin="0,12,0,0"/>
+                    <Border Style="{StaticResource TipCard}" AutomationProperties.Name="List shortcuts">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                                <TextBlock Text="&#xE8FD;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="14" Foreground="{DynamicResource AccentReadableBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                <TextBlock Text="Lists in notes" Style="{StaticResource UIText}" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                            </StackPanel>
+                            <DockPanel Margin="0,8,0,0">
+                                <StackPanel Orientation="Horizontal" Width="150" DockPanel.Dock="Left"><Border Style="{StaticResource KeyChip}"><TextBlock Text="-" Style="{StaticResource KeyChipText}"/></Border><Border Style="{StaticResource KeyChip}"><TextBlock Text="*" Style="{StaticResource KeyChipText}"/></Border><Border Style="{StaticResource KeyChip}"><TextBlock Text="•" Style="{StaticResource KeyChipText}"/></Border><Border Style="{StaticResource KeyChip}"><TextBlock Text="1." Style="{StaticResource KeyChipText}"/></Border></StackPanel>
+                                <TextBlock Text="Type one, then a space, to start a list" Style="{StaticResource SecondaryText}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                            </DockPanel>
+                            <DockPanel Margin="0,8,0,0">
+                                <StackPanel Orientation="Horizontal" Width="150" DockPanel.Dock="Left"><Border Style="{StaticResource KeyChip}"><TextBlock Text="Enter" Style="{StaticResource KeyChipText}"/></Border></StackPanel>
+                                <TextBlock Text="Next item" Style="{StaticResource SecondaryText}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                            </DockPanel>
+                            <DockPanel Margin="0,8,0,0">
+                                <StackPanel Orientation="Horizontal" Width="150" DockPanel.Dock="Left"><Border Style="{StaticResource KeyChip}"><TextBlock Text="Enter" Style="{StaticResource KeyChipText}"/></Border><Border Style="{StaticResource KeyChip}"><TextBlock Text="Enter" Style="{StaticResource KeyChipText}"/></Border></StackPanel>
+                                <TextBlock Text="Twice: an empty item ends the list" Style="{StaticResource SecondaryText}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                            </DockPanel>
+                            <DockPanel Margin="0,8,0,0">
+                                <StackPanel Orientation="Horizontal" Width="150" DockPanel.Dock="Left"><Border Style="{StaticResource KeyChip}"><TextBlock Text="Tab" Style="{StaticResource KeyChipText}"/></Border></StackPanel>
+                                <TextBlock Text="Indent the item" Style="{StaticResource SecondaryText}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                            </DockPanel>
+                            <DockPanel Margin="0,8,0,0">
+                                <StackPanel Orientation="Horizontal" Width="150" DockPanel.Dock="Left"><Border Style="{StaticResource KeyChip}"><TextBlock Text="Shift+Tab" Style="{StaticResource KeyChipText}"/></Border></StackPanel>
+                                <TextBlock Text="Move it back out" Style="{StaticResource SecondaryText}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                            </DockPanel>
+                        </StackPanel>
+                    </Border>
                     <CheckBox Content="Show dock only on hover"
                               IsChecked="{Binding ShowDockOnHover, Mode=TwoWay}"
                               Style="{StaticResource SettingsCheckBox}"
@@ -95,14 +156,26 @@
                 </StackPanel>
             </TabItem>
 
-            <TabItem Header="Search">
-                <StackPanel Margin="20,12,0,0">
-                    <CheckBox Content="Enable Smart search" IsChecked="{Binding SmartSearchEnabled, Mode=TwoWay}" Style="{StaticResource SettingsCheckBox}"/>
-                    <TextBlock Text="Find English notes by meaning. All searching stays on this PC; no account or connection is needed. Keyword search is always available." Style="{StaticResource SecondaryText}" TextWrapping="Wrap" Margin="0,12,0,20"/>
-                    <Button Content="Rebuild search index" Style="{StaticResource IconButton}" HorizontalAlignment="Left" Click="RebuildSearch_Click"/>
-                    <TextBlock x:Name="SearchMaintenanceStatus" Style="{StaticResource SecondaryText}" TextWrapping="Wrap" Margin="0,12,0,0"/>
+            <TabItem Header="Pro">
+                <StackPanel Margin="20,12,0,0" MaxWidth="540" HorizontalAlignment="Left">
+                    <TextBlock x:Name="ProStatusText" Style="{StaticResource UIText}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                    <ContentControl x:Name="ProFeaturesHost" Focusable="False" Margin="0,4,0,12"/>
+                    <StackPanel x:Name="ProBuyButtons" Orientation="Horizontal" Margin="0,0,0,8">
+                        <Button Content="Buy Ledge Pro" Style="{StaticResource PrimaryButton}" Margin="0,0,10,0" Click="BuyPro_Click"/>
+                        <Button Content="Enter licence key" Style="{StaticResource IconButton}" Click="EnterKey_Click"/>
+                    </StackPanel>
+                    <Button x:Name="DeactivateButton" Content="Remove Pro from this PC" Style="{StaticResource IconButton}"
+                            HorizontalAlignment="Left" Click="Deactivate_Click"/>
+
+                    <TextBlock Text="Backups" Style="{StaticResource UIText}" FontWeight="SemiBold" Margin="0,28,0,6"/>
+                    <TextBlock x:Name="BackupStatusText" Style="{StaticResource SecondaryText}" TextWrapping="Wrap" Margin="0,0,0,10"/>
+                    <StackPanel Orientation="Horizontal">
+                        <Button Content="Restore from a backup…" Style="{StaticResource IconButton}" Margin="0,0,10,0" Click="RestoreBackup_Click"/>
+                        <Button Content="Open backups folder" Style="{StaticResource IconButton}" Click="OpenBackups_Click"/>
+                    </StackPanel>
                 </StackPanel>
             </TabItem>
+
             <TabItem Header="Advanced">
                 <StackPanel Margin="20,12,0,0">
                     <TextBlock Text="Data location:" Style="{StaticResource UIText}" Margin="0,0,0,8"/>

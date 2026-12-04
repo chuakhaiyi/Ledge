@@ -8,6 +8,18 @@ using Ledge.App.Services;
 
 internal static class AppMenus
 {
+    // Another program (clipboard manager, remote desktop) can hold the clipboard; that must not crash Ledge.
+    public static bool TryCopy(string text)
+    {
+        for (var attempt = 0; attempt < 5; attempt++)
+        {
+            try { Clipboard.SetDataObject(text, true); return true; }
+            catch (System.Runtime.InteropServices.ExternalException) { Thread.Sleep(50); }
+        }
+        MessageBox.Show("Another program is using the clipboard. Please try copying again.", "Ledge", MessageBoxButton.OK, MessageBoxImage.Information);
+        return false;
+    }
+
     public static ContextMenu TextEditing(TextBoxBase target)
     {
         var menu = new ContextMenu();
@@ -84,10 +96,44 @@ internal static class AppMenus
         }
     }
 
-    public static ContextMenu NoteActions(Action delete)
+    /// <summary>Reminder, tags, history and lock actions for one note; Pro-only ones are marked "Pro" until upgraded.</summary>
+    public static IEnumerable<object> ProNoteItems(Func<Ledge.Core.Models.Note?> note, Func<Window?> owner)
+    {
+        var windows = App.GetService<WindowManager>();
+        var pro = App.GetService<ProService>().IsPro;
+        MenuItem Item(string label, Action<Ledge.Core.Models.Note, Window?> action, bool proOnly = true)
+        {
+            var item = new MenuItem { Header = label, InputGestureText = proOnly && !pro ? "Pro" : "" };
+            item.Click += (_, _) => { if (note() is { } current) action(current, owner()); };
+            return item;
+        }
+        var current = note();
+        yield return Item(current?.ReminderAt != null ? "Change reminder…" : "Remind me…", windows.EditReminder);
+        yield return Item("Tags…", windows.EditTags);
+        yield return Item("Version history…", windows.ShowHistory);
+        yield return current?.Lock != null
+            ? Item("Remove password…", windows.RemoveLock, proOnly: false)
+            : Item("Lock with password…", windows.LockNote);
+    }
+
+    public static ContextMenu NoteActions(Action delete, Func<Ledge.Core.Models.Note?>? note = null)
     {
         var menu = new ContextMenu();
         EnableOverlayDismissal(menu);
+        if (note != null)
+        {
+            // Rebuilt on each opening so labels follow the note (locked, reminder set) and the Pro state.
+            menu.Opened += (_, _) =>
+            {
+                foreach (var old in menu.Items.OfType<FrameworkElement>().Where(i => i.Tag as string == "Pro").ToList()) menu.Items.Remove(old);
+                var index = 0;
+                foreach (var item in ProNoteItems(note, () => Window.GetWindow(menu.PlacementTarget)).Cast<FrameworkElement>().Append(new Separator()))
+                {
+                    item.Tag = "Pro";
+                    menu.Items.Insert(index++, item);
+                }
+            };
+        }
         void Add(string label, Action action, bool destructive = false)
         {
             var item = new MenuItem { Header = label, Tag = destructive ? "Destructive" : null };

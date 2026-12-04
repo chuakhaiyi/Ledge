@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "geist mono",
+        "createdAt": "2026-12-03T17:19:43.688Z",
+        "reason": "Claude: Geist Mono is the Hallmark Bloom theme's code face, used only for the map ruler's pixel numbers; no body or heading use"
+      }
+    ]
+  }
+}

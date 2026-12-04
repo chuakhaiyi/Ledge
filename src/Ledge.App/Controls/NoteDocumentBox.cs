@@ -114,8 +114,11 @@ public sealed partial class NoteDocumentBox : RichTextBox
             foreach (var inline in Leaves(paragraph.Inlines))
                 if (inline is Run run) yield return (run.ContentStart, run.ContentEnd, run.Text);
                 else if (inline is Hyperlink link)
+                {
+                    // Braces matter: without them the branches below bound to the inner if and images/line breaks were skipped.
                     foreach (var child in Leaves(link.Inlines))
                         if (child is Run linkedRun) yield return (linkedRun.ContentStart, linkedRun.ContentEnd, linkedRun.Text);
+                }
                 else if (inline is LineBreak) yield return (inline.ElementStart, inline.ElementEnd, "\n");
                 else if (inline is InlineUIContainer) yield return (inline.ElementStart, inline.ElementEnd, "\uFFFC");
         }
@@ -295,7 +298,18 @@ public sealed partial class NoteDocumentBox : RichTextBox
                 finally { _loading = wasLoading; EndChange(); }
             }
         }
-        catch (Exception ex) { MessageBox.Show(ex.Message, "Unable to paste into note"); }
+        catch (Exception ex)
+        {
+            var message = ex switch
+            {
+                InvalidDataException => ex.Message, // already written for people (size and format limits)
+                NotSupportedException or FileFormatException => "Only PNG and JPEG pictures can be pasted into a note. To add other files, use the paperclip button.",
+                System.Runtime.InteropServices.ExternalException => "Another program is using the clipboard. Please try pasting again.",
+                IOException or UnauthorizedAccessException => "The copied file could not be opened. It may be in use by another program.",
+                _ => "That content could not be pasted into the note."
+            };
+            MessageBox.Show(message, "Unable to paste into note", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
     }
 
 }

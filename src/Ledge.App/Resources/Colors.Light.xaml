@@ -43,4 +43,6 @@
     <SolidColorBrush x:Key="GlassNativeBrush" Color="#38FFFFFF"/>
     <SolidColorBrush x:Key="MaterialBrush" Color="#F2F7F8FA"/>
     <SolidColorBrush x:Key="CardEdgeBrush" Color="#22000000"/>
+    <!-- Pattern drawn over window backgrounds (see Controls/ThemeArt.cs). -->
+    <x:Null x:Key="ThemeDecorationBrush"/>
 </ResourceDictionary>

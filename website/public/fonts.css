@@ -1,0 +1,6 @@
+/* Fonts served from this site, so visitors' browsers never contact a font CDN.
+   Ranade and Gambarino: Fontshare (ITF Free Font License). Geist Mono: Google Fonts (SIL OFL), Latin subset. */
+@font-face { font-family: "Ranade"; font-style: normal; font-weight: 400; font-display: swap; src: url("./fonts/ranade-400.woff2") format("woff2"); }
+@font-face { font-family: "Ranade"; font-style: normal; font-weight: 500; font-display: swap; src: url("./fonts/ranade-500.woff2") format("woff2"); }
+@font-face { font-family: "Gambarino"; font-style: normal; font-weight: 400; font-display: swap; src: url("./fonts/gambarino-400.woff2") format("woff2"); }
+@font-face { font-family: "Geist Mono"; font-style: normal; font-weight: 400; font-display: swap; src: url("./fonts/geist-mono-400.woff2") format("woff2"); }

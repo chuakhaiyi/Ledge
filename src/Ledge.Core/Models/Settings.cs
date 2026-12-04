@@ -11,7 +11,18 @@ public enum AppTheme
 {
     System,
     Light,
-    Dark
+    Dark,
+    Midnight,
+    Paper,
+    Custom
+}
+
+/// <summary>The pattern drawn on window backgrounds: Paper fibres or a Midnight starry sky.</summary>
+public enum ThemeTexture
+{
+    None,
+    Paper,
+    Stars
 }
 
 // Virtual key codes (subset of Win32 VK_* constants)
@@ -112,8 +123,18 @@ public record Settings
     public bool StartWithWindows { get; set; } = false;
     public bool PortableMode { get; set; } = false;
     public bool ShowDockOnHover { get; set; } = true;
-    public bool SmartSearchEnabled { get; set; } = true;
-    public bool UseSmartSearch { get; set; } = true;
+    public string? LicenseKey { get; set; }
+    public string? LicenseInstanceId { get; set; }
+    public DateTime? LicenseCheckedAt { get; set; }
+    /// <summary>Portable mode was in use before it became a Pro feature, so it stays free for this user.</summary>
+    public bool PortableGrandfathered { get; set; }
+    public bool ProVersionSeen { get; set; }
+    /// <summary>The first-start welcome check has run, so deleting every note never brings the welcome notes back.</summary>
+    public bool WelcomeShown { get; set; }
+    /// <summary>Ledge Pro custom theme: window background and accent colours (#RRGGBB) and texture.</summary>
+    public string CustomThemeBackground { get; set; } = "#E9EEF3";
+    public string CustomThemeAccent { get; set; } = "#2F6F8F";
+    public ThemeTexture CustomThemeTexture { get; set; } = ThemeTexture.None;
     public HotkeyBinding NewNoteHotkey { get; set; } = new(1 | 2, (int)VirtualKey.N); // Ctrl+Alt+N
     public HotkeyBinding LibraryHotkey { get; set; } = new(1 | 2, (int)VirtualKey.A);  // Ctrl+Alt+A
     public HotkeyBinding ArchiveHotkey { get; set; } = new(1 | 2, (int)VirtualKey.L);  // Ctrl+Alt+L

@@ -65,9 +65,8 @@ public sealed class SystemTrayService : IDisposable
         var focusWatch = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(100) };
         focusWatch.Tick += (_, _) =>
         {
-            var foreground = User32.GetForegroundWindow();
-            if (menu.IsOpen && foreground != foregroundAtOpen && foreground != _menuHandle)
-                menu.IsOpen = false;
+            User32.GetCursorPos(out var cursor);
+            foregroundAtOpen = CheckForegroundChange(menu, foregroundAtOpen, User32.GetForegroundWindow(), cursor);
         };
         // Opened can run before the popup has an HWND; Loaded guarantees its visual is attached.
         menu.Loaded += (_, _) =>
@@ -122,9 +121,24 @@ public sealed class SystemTrayService : IDisposable
     private void DismissOnOutsideClick(User32.POINT point)
     {
         var menu = _contextMenu;
-        if (menu?.IsOpen == true && User32.GetWindowRect(_menuHandle, out var bounds) &&
-            (point.X < bounds.Left || point.X >= bounds.Right || point.Y < bounds.Top || point.Y >= bounds.Bottom))
+        if (menu?.IsOpen == true && _menuHandle != 0 && !IsInsideMenu(point))
             menu.Dispatcher.BeginInvoke(DispatcherPriority.Input, new Action(() => menu.IsOpen = false));
+    }
+
+    private bool IsInsideMenu(User32.POINT point)
+        => User32.GetWindowRect(_menuHandle, out var bounds) &&
+           point.X >= bounds.Left && point.X < bounds.Right && point.Y >= bounds.Top && point.Y < bounds.Bottom;
+
+    /// <summary>Closes the menu when another app takes the foreground; returns the foreground window to compare against next.</summary>
+    private nint CheckForegroundChange(ContextMenu menu, nint baseline, nint foreground, User32.POINT cursor)
+    {
+        if (!menu.IsOpen || foreground == baseline || foreground == _menuHandle) return baseline;
+        // Opened from the hidden-icons flyout, pressing a menu item makes Windows close that flyout and move the
+        // foreground. Closing here (between mouse down and up) swallowed every click, so a change caused by
+        // pressing on the menu itself becomes the new baseline instead.
+        if (IsInsideMenu(cursor)) return foreground;
+        menu.IsOpen = false;
+        return baseline;
     }
 
     private void ReleaseMouseHook()

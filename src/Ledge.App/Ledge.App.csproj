@@ -8,16 +8,19 @@
     <ApplicationIcon>..\..\assets\icon.ico</ApplicationIcon>
     <OutputType>WinExe</OutputType>
     <StartupObject>Ledge.App.Program</StartupObject>
-    <Version>2.0.2</Version>
+    <Version>2.1.0</Version>
     <!-- WPF publish trimming is rejected by the .NET SDK; keep the self-contained build reliable. -->
     <PublishTrimmed>false</PublishTrimmed>
     <ServerGarbageCollection>false</ServerGarbageCollection>
   </PropertyGroup>
 
   <ItemGroup>
+    <InternalsVisibleTo Include="Ledge.App.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\Ledge.Core\Ledge.Core.csproj" />
     <ProjectReference Include="..\Ledge.Native\Ledge.Native.csproj" />
-    <ProjectReference Include="..\Ledge.Search\Ledge.Search.csproj" />
   </ItemGroup>
 
   <ItemGroup>
