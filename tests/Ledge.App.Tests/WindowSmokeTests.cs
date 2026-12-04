@@ -808,6 +808,10 @@ public class WindowSmokeTests
                 var outsideInput = new TextBox();
                 var outsideWindow = new Window { Width = 180, Height = 120, ShowInTaskbar = false, Content = outsideInput };
                 outsideWindow.Show();
+                // The menu opens under the pointer; a person reaching for another window moves it off the menu first.
+                var outsideHandle = new System.Windows.Interop.WindowInteropHelper(outsideWindow).Handle;
+                if (Ledge.Native.Interop.User32.GetWindowRect(outsideHandle, out var outsideBounds))
+                    Ledge.Native.Interop.User32.SetCursorPos((outsideBounds.Left + outsideBounds.Right) / 2, (outsideBounds.Top + outsideBounds.Bottom) / 2);
                 outsideWindow.Activate();
                 outsideInput.Focus();
                 Pump(250);
