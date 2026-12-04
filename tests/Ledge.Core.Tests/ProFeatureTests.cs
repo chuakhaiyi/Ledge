@@ -175,7 +175,7 @@ public class ProFeatureTests
     }
 
     [Fact]
-    public void PortableModeStaysFreeOnlyForPeopleWhoUsedItBeforePro()
+    public async Task PortableModeStaysFreeOnlyForPeopleWhoUsedItBeforePro()
     {
         var directory = NewDirectory();
         try
@@ -193,6 +193,9 @@ public class ProFeatureTests
             Assert.True(newcomer.IsPro && newcomer.CanUsePortableMode);
             newcomer.SetLicense(null, null);
             Assert.False(newcomer.IsPro);
+            // Settings save in the background; let those writes finish before the folder is deleted.
+            await existing.SaveAsync();
+            await newcomer.SaveAsync();
         }
         finally { if (Directory.Exists(directory)) Directory.Delete(directory, true); }
     }
